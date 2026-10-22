@@ -1,6 +1,7 @@
 import express from 'express';
 import { getSupabase } from './supabase.js';
 import { formatRecipe } from './lib/formatRecipe.js';
+import { filterRecipes, readFilters } from './lib/filterRecipes.js';
 
 const app = express();
 app.use(express.json());
@@ -20,14 +21,17 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// List all recipes, each with its price and macros
+// List recipes, each with its price and macros.
+// Optional filters in the address, e.g. /api/recipes?search=chicken&maxPrice=3&highProtein=true
 app.get('/api/recipes', async (req, res) => {
   const { data, error } = await getSupabase().from('recipes').select(RECIPE_FIELDS).order('id');
 
   if (error) {
     return res.status(500).json({ error: error.message });
   }
-  res.json(data.map(formatRecipe));
+
+  const recipes = data.map(formatRecipe);
+  res.json(filterRecipes(recipes, readFilters(req.query)));
 });
 
 // One recipe by its id, e.g. /api/recipes/1
