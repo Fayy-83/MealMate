@@ -1,5 +1,6 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import CreateRecipePage from './CreateRecipePage.jsx';
 
 // A pretend server, so tests never talk to the real one (or Supabase).
@@ -45,4 +46,22 @@ test('fills the ingredient dropdown from the server', async () => {
   expect(await screen.findByRole('option', { name: 'Oats' })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Milk' })).toBeInTheDocument();
   expect(dropdown).toContainElement(screen.getByRole('option', { name: 'Oats' }));
+});
+
+test('adds a chosen ingredient and its quantity to the list', async () => {
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+
+  // Wait for the ingredients to arrive from the pretend server
+  await screen.findByRole('option', { name: 'Oats' });
+
+  // Do what a creator would do
+  await user.selectOptions(screen.getByLabelText('Ingredient'), 'Oats');
+  await user.type(screen.getByLabelText('Quantity (g)'), '80');
+  await user.click(screen.getByRole('button', { name: 'Add ingredient' }));
+
+  // The ingredient should now be listed in the recipe
+  const list = screen.getByRole('list', { name: 'Ingredients in this recipe' });
+  expect(list).toHaveTextContent('Oats');
+  expect(list).toHaveTextContent('80 g');
 });
