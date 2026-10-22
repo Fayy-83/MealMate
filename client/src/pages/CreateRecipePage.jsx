@@ -6,6 +6,15 @@ export default function CreateRecipePage() {
   // The ingredients the creator can choose from (from the server)
   const [ingredients, setIngredients] = useState([]);
 
+  // What's typed in the recipe's boxes
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    instructions: '',
+    servings: '',
+    cook_time_minutes: '',
+  });
+
   // What's currently picked in the dropdown and typed in the Quantity box
   const [chosenId, setChosenId] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -13,12 +22,20 @@ export default function CreateRecipePage() {
   // The ingredients added to this recipe so far
   const [recipeIngredients, setRecipeIngredients] = useState([]);
 
+  // The recipe the server sends back after it's created (with its totals)
+  const [createdRecipe, setCreatedRecipe] = useState(null);
+
   // When the page first opens, ask the server for the ingredient list
   useEffect(() => {
     fetch('/api/ingredients')
       .then((res) => res.json())
       .then((data) => setIngredients(data));
   }, []);
+
+  // Update one box in the form. The box's "name" says which one.
+  function handleChange(event) {
+    setForm({ ...form, [event.target.name]: event.target.value });
+  }
 
   // Add the chosen ingredient and quantity to the recipe's list
   function addIngredient() {
@@ -32,25 +49,75 @@ export default function CreateRecipePage() {
     setQuantity('');
   }
 
+  // Send the recipe to the server, which saves it and works out its totals
+  async function handleSubmit(event) {
+    event.preventDefault(); // stop the browser reloading the page
+
+    const recipe = {
+      title: form.title,
+      description: form.description,
+      instructions: form.instructions,
+      servings: Number(form.servings),
+      cook_time_minutes: Number(form.cook_time_minutes),
+      // The server only wants the id and grams, not the name
+      ingredients: recipeIngredients.map((item) => ({
+        ingredient_id: item.ingredient_id,
+        quantity_g: item.quantity_g,
+      })),
+    };
+
+    const res = await fetch('/api/recipes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(recipe),
+    });
+    const data = await res.json();
+    setCreatedRecipe(data);
+  }
+
   return (
     <section>
       <h2>Create a recipe</h2>
 
-      <form>
+      <form onSubmit={handleSubmit}>
         <label htmlFor="title">Title</label>
-        <input id="title" name="title" type="text" />
+        <input id="title" name="title" type="text" value={form.title} onChange={handleChange} />
 
         <label htmlFor="description">Description</label>
-        <textarea id="description" name="description" />
+        <textarea
+          id="description"
+          name="description"
+          value={form.description}
+          onChange={handleChange}
+        />
 
         <label htmlFor="instructions">Instructions</label>
-        <textarea id="instructions" name="instructions" />
+        <textarea
+          id="instructions"
+          name="instructions"
+          value={form.instructions}
+          onChange={handleChange}
+        />
 
         <label htmlFor="servings">Servings</label>
-        <input id="servings" name="servings" type="number" min="1" />
+        <input
+          id="servings"
+          name="servings"
+          type="number"
+          min="1"
+          value={form.servings}
+          onChange={handleChange}
+        />
 
         <label htmlFor="cook_time_minutes">Cook time (minutes)</label>
-        <input id="cook_time_minutes" name="cook_time_minutes" type="number" min="0" />
+        <input
+          id="cook_time_minutes"
+          name="cook_time_minutes"
+          type="number"
+          min="0"
+          value={form.cook_time_minutes}
+          onChange={handleChange}
+        />
 
         <label htmlFor="ingredient">Ingredient</label>
         <select
@@ -92,6 +159,22 @@ export default function CreateRecipePage() {
 
         <button type="submit">Create recipe</button>
       </form>
+
+      {/* Shown once the server has created the recipe */}
+      {createdRecipe && (
+        <section aria-label="New recipe">
+          <h3>{createdRecipe.title}</h3>
+          <p>Total price: €{createdRecipe.totalPrice.toFixed(2)}</p>
+          <p>Price per serving: €{createdRecipe.pricePerServing.toFixed(2)}</p>
+          <h4>Per serving</h4>
+          <ul>
+            <li>Calories: {createdRecipe.perServing.calories} kcal</li>
+            <li>Protein: {createdRecipe.perServing.protein} g</li>
+            <li>Carbs: {createdRecipe.perServing.carbs} g</li>
+            <li>Fat: {createdRecipe.perServing.fat} g</li>
+          </ul>
+        </section>
+      )}
     </section>
   );
 }

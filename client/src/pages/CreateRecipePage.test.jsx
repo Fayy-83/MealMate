@@ -65,3 +65,73 @@ test('adds a chosen ingredient and its quantity to the list', async () => {
   expect(list).toHaveTextContent('Oats');
   expect(list).toHaveTextContent('80 g');
 });
+
+test('creates the recipe and shows its price and macros', async () => {
+  // What the pretend server sends back after creating the recipe.
+  // Same shape as the real POST /api/recipes response.
+  const createdRecipe = {
+    id: 7,
+    title: 'Porridge',
+    description: 'Warm breakfast',
+    instructions: 'Simmer the oats.',
+    servings: 2,
+    cook_time_minutes: 10,
+    ingredients: [{ name: 'Oats', quantity_g: 80 }],
+    totalPrice: 3.5,
+    pricePerServing: 1.75,
+    perServing: { calories: 300, protein: 10.5, carbs: 40.2, fat: 6.2 },
+  };
+
+  // The pretend server answers differently depending on the address
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return { ok: true, status: 201, json: async () => createdRecipe };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  // Fill in the form like a creator would
+  await user.type(screen.getByLabelText('Title'), 'Porridge');
+  await user.type(screen.getByLabelText('Description'), 'Warm breakfast');
+  await user.type(screen.getByLabelText('Instructions'), 'Simmer the oats.');
+  await user.type(screen.getByLabelText('Servings'), '2');
+  await user.type(screen.getByLabelText('Cook time (minutes)'), '10');
+  await user.selectOptions(screen.getByLabelText('Ingredient'), 'Oats');
+  await user.type(screen.getByLabelText('Quantity (g)'), '80');
+  await user.click(screen.getByRole('button', { name: 'Add ingredient' }));
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  // The page should send the recipe to the server, in the shape it expects
+  const recipeCall = fetch.mock.calls.find(([url]) => url === '/api/recipes');
+  expect(recipeCall).toBeDefined();
+  const [, options] = recipeCall;
+  expect(options.method).toBe('POST');
+  expect(options.headers).toEqual({ 'Content-Type': 'application/json' });
+  expect(JSON.parse(options.body)).toEqual({
+    title: 'Porridge',
+    description: 'Warm breakfast',
+    instructions: 'Simmer the oats.',
+    servings: 2,
+    cook_time_minutes: 10,
+    ingredients: [{ ingredient_id: 1, quantity_g: 80 }],
+  });
+
+  // The creator should see what the server worked out, without entering it
+  expect(await screen.findByText('Total price: €3.50')).toBeInTheDocument();
+  expect(screen.getByText('Price per serving: €1.75')).toBeInTheDocument();
+  expect(screen.getByText('Calories: 300 kcal')).toBeInTheDocument();
+  expect(screen.getByText('Protein: 10.5 g')).toBeInTheDocument();
+  expect(screen.getByText('Carbs: 40.2 g')).toBeInTheDocument();
+  expect(screen.getByText('Fat: 6.2 g')).toBeInTheDocument();
+});
