@@ -60,7 +60,8 @@ export default function CreateRecipePage() {
       description: form.description,
       instructions: form.instructions,
       servings: Number(form.servings),
-      cook_time_minutes: Number(form.cook_time_minutes),
+      // Optional: if the box is empty, leave it out so the server skips it
+      cook_time_minutes: form.cook_time_minutes === '' ? undefined : Number(form.cook_time_minutes),
       // The server only wants the id and grams, not the name
       ingredients: recipeIngredients.map((item) => ({
         ingredient_id: item.ingredient_id,
@@ -127,7 +128,7 @@ export default function CreateRecipePage() {
           id="cook_time_minutes"
           name="cook_time_minutes"
           type="number"
-          min="0"
+          min="1"
           value={form.cook_time_minutes}
           onChange={handleChange}
         />

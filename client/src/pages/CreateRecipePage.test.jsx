@@ -172,3 +172,44 @@ test('shows the problems the server finds with the recipe', async () => {
   // And no price should be shown, because nothing was created
   expect(screen.queryByText(/Total price/)).not.toBeInTheDocument();
 });
+
+test('leaves out cook time when the box is empty, since it is optional', async () => {
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({
+          id: 8,
+          title: 'Toast',
+          totalPrice: 0.4,
+          pricePerServing: 0.4,
+          perServing: { calories: 150, protein: 5, carbs: 28, fat: 2 },
+        }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  // Fill in what's needed, but leave Cook time empty
+  await user.type(screen.getByLabelText('Title'), 'Toast');
+  await user.type(screen.getByLabelText('Instructions'), 'Toast the bread.');
+  await user.type(screen.getByLabelText('Servings'), '1');
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  // The request should not include a cook time at all
+  const recipeCall = fetch.mock.calls.find(([url]) => url === '/api/recipes');
+  const [, options] = recipeCall;
+  expect(JSON.parse(options.body)).not.toHaveProperty('cook_time_minutes');
+});
