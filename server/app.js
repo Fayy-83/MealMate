@@ -56,6 +56,16 @@ app.get('/api/recipes/:id', async (req, res) => {
   res.json(formatRecipe(data));
 });
 
+// List all ingredients, for the "create recipe" form to pick from
+app.get('/api/ingredients', async (req, res) => {
+  const { data, error } = await getSupabase().from('ingredients').select('id, name').order('name');
+
+  if (error) {
+    return res.status(500).json({ error: error.message });
+  }
+  res.json(data);
+});
+
 // Send any unexpected error back as JSON instead of an HTML error page
 app.use((err, req, res, next) => {
   console.error(err);
