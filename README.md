@@ -1,71 +1,60 @@
-# Recipe & Meal Planning App
+# Group 20 - Recipe & Meal Planning App
 
-CS353 Team Project, Group 20.
-
-A web app for finding recipes, seeing their estimated price and macros, planning meals for the week and building a shopping list.
+CS353 team project. A web app for finding recipes, seeing roughly how much they cost and what their macros are, planning meals for the week and making a shopping list.
 
 ## Team
 
-Yuting, Ella, Anjitha, Conor, Darragh, Faye
+Yuting, Ella, Anjitha, Conor, Darragh and Faye
 
-## Tech stack
+## Built with
 
-| Part | Tool |
-| --- | --- |
-| Front end | React with Vite (JavaScript), React Router |
-| Back end | Node.js with Express |
-| Database and login | Supabase (PostgreSQL, Google sign-in) |
-| Testing | Vitest, Supertest |
-| Hosting | Docker |
+- React (Vite) for the front end
+- Node.js and Express for the server
+- Supabase for the database and login
+- Vitest and Supertest for testing
 
-## Project structure
+## Running it locally
 
-```
-client/     React front end
-server/     Express API
-supabase/   Database schema and sample data
-```
+You'll need Node.js and Git installed.
 
-## Getting started
-
-You need **Node.js (LTS version)** and **Git** installed.
-
-1. Clone the repo and install dependencies:
-
-   ```
-   git clone <copy the address from the Code button in GitLab>
-   cd group20
-   cd server && npm install
-   cd ../client && npm install
-   ```
-
-2. Set up your environment files. Ask the team for the Supabase keys, and never commit them.
-
-   - Copy `server/.env.example` to `server/.env` and fill in the values.
-   - Copy `client/.env.example` to `client/.env` and fill in the values.
-
-3. Start the app in two terminals:
-
-   ```
-   cd server && npm run dev
-   cd client && npm run dev
-   ```
-
-   The API runs at http://localhost:3000 and the website at http://localhost:5173.
-
-## Running tests
+Install the packages in both folders:
 
 ```
-cd server && npm test
+cd server
+npm install
+cd ../client
+npm install
+```
+
+Then copy `.env.example` to `.env` in both the `server` and `client` folders and fill in the Supabase keys. Ask Conor for them, and don't commit your `.env` files.
+
+Start the server and the client in two separate terminals:
+
+```
+cd server
+npm run dev
+```
+
+```
+cd client
+npm run dev
+```
+
+The API runs on http://localhost:3000 and the site on http://localhost:5173.
+
+## Tests
+
+```
+cd server
+npm test
 ```
 
 ## Database
 
-The database runs on Supabase. The tables and security rules are in `supabase/schema.sql`, and sample recipes are in `supabase/seed.sql`. If you change the database, update `schema.sql` too, so the repo always matches.
+The tables and sample data are in the `supabase` folder. If you change anything in the database, update `schema.sql` too so it stays in sync.
 
-## How we work
+## Working on the project
 
-- Never push straight to `main`. Create a branch for each user story, for example `feature/search-filters`.
-- Write the test first, then the code that makes it pass.
-- Open a merge request when you're done, and get one teammate to review it before merging.
-- Keep secrets out of the repo: `.env` files are ignored by Git for a reason.
+- Don't push straight to main. Make a branch for your story, e.g. `feature/search-bar`
+- Write the tests first, then the code
+- Open a merge request when you're done and get someone to review it before merging
