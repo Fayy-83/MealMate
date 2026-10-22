@@ -24,6 +24,8 @@ export default function CreateRecipePage() {
 
   // The recipe the server sends back after it's created (with its totals)
   const [createdRecipe, setCreatedRecipe] = useState(null);
+    // The problems the server found with the recipe, if any
+  const [errors, setErrors] = useState([]);
 
   // When the page first opens, ask the server for the ingredient list
   useEffect(() => {
@@ -71,7 +73,18 @@ export default function CreateRecipePage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(recipe),
     });
+    
+    
     const data = await res.json();
+
+    // 400 means the server found problems with the recipe
+    if (res.status === 400) {
+      setErrors(data.errors);
+      setCreatedRecipe(null);
+      return;
+    }
+
+    setErrors([]);
     setCreatedRecipe(data);
   }
 
@@ -159,6 +172,15 @@ export default function CreateRecipePage() {
 
         <button type="submit">Create recipe</button>
       </form>
+       
+      {/* Shown when the server finds problems with the recipe */}
+      {errors.length > 0 && (
+        <ul role="alert" className="form-errors">
+          {errors.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
 
       {/* Shown once the server has created the recipe */}
       {createdRecipe && (

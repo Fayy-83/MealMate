@@ -135,3 +135,40 @@ test('creates the recipe and shows its price and macros', async () => {
   expect(screen.getByText('Carbs: 40.2 g')).toBeInTheDocument();
   expect(screen.getByText('Fat: 6.2 g')).toBeInTheDocument();
 });
+
+test('shows the problems the server finds with the recipe', async () => {
+  // The pretend server rejects the recipe, like the real one does (status 400)
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return {
+        ok: false,
+        status: 400,
+        json: async () => ({
+          errors: ['Title is required', 'Add at least one ingredient'],
+        }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  // Submit without filling anything in
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  // Each problem should be shown to the creator
+  expect(await screen.findByText('Title is required')).toBeInTheDocument();
+  expect(screen.getByText('Add at least one ingredient')).toBeInTheDocument();
+
+  // And no price should be shown, because nothing was created
+  expect(screen.queryByText(/Total price/)).not.toBeInTheDocument();
+});
