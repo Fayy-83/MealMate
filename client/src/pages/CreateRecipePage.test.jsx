@@ -213,3 +213,72 @@ test('leaves out cook time when the box is empty, since it is optional', async (
   const [, options] = recipeCall;
   expect(JSON.parse(options.body)).not.toHaveProperty('cook_time_minutes');
 });
+
+test('shows a friendly message when the server has a problem saving', async () => {
+  // The pretend server fails, like the real one does when the database is down
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return {
+        ok: false,
+        status: 500,
+        json: async () => ({ error: 'TypeError: fetch failed' }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  // A message the creator can understand
+  expect(
+    await screen.findByText('Something went wrong saving your recipe. Please try again.'),
+  ).toBeInTheDocument();
+
+  // Not the technical message, and no price, because nothing was saved
+  expect(screen.queryByText('TypeError: fetch failed')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Total price/)).not.toBeInTheDocument();
+});
+
+test('shows a friendly message when the server cannot be reached', async () => {
+  // Like when the Express server isn't running: the reply has no JSON in it
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return {
+        ok: false,
+        status: 500,
+        json: async () => {
+          throw new SyntaxError('Unexpected end of JSON input');
+        },
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  expect(
+    await screen.findByText('Something went wrong saving your recipe. Please try again.'),
+  ).toBeInTheDocument();
+});

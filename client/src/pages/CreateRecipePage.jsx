@@ -69,18 +69,33 @@ export default function CreateRecipePage() {
       })),
     };
 
-    const res = await fetch('/api/recipes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(recipe),
-    });
+        // Send the recipe. If the server can't be reached, or its reply isn't
+    // JSON, show a friendly message instead of crashing.
+    let res;
+    let data;
+    try {
+      res = await fetch('/api/recipes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(recipe),
+      });
+      data = await res.json();
+    } catch {
+      setErrors(['Something went wrong saving your recipe. Please try again.']);
+      setCreatedRecipe(null);
+      return;
+    }
     
-    
-    const data = await res.json();
-
     // 400 means the server found problems with the recipe
     if (res.status === 400) {
       setErrors(data.errors);
+      setCreatedRecipe(null);
+      return;
+    }
+
+     // Any other failure (e.g. 500, a database problem): show a friendly message
+    if (!res.ok) {
+      setErrors(['Something went wrong saving your recipe. Please try again.']);
       setCreatedRecipe(null);
       return;
     }
