@@ -1,0 +1,35 @@
+import { test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import CreateRecipePage from './CreateRecipePage.jsx';
+
+// A pretend server, so tests never talk to the real one (or Supabase).
+// The page will ask for the ingredient list when it opens.
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    })),
+  );
+});
+
+// Put the real fetch back after each test
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+test('shows the boxes needed to create a recipe', () => {
+  render(<CreateRecipePage />);
+
+  expect(screen.getByLabelText('Title')).toBeInTheDocument();
+  expect(screen.getByLabelText('Description')).toBeInTheDocument();
+  expect(screen.getByLabelText('Instructions')).toBeInTheDocument();
+  expect(screen.getByLabelText('Servings')).toBeInTheDocument();
+  expect(screen.getByLabelText('Cook time (minutes)')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Create recipe' })).toBeInTheDocument();
+});
