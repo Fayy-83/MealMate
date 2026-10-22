@@ -33,3 +33,16 @@ test('shows the boxes needed to create a recipe', () => {
   expect(screen.getByLabelText('Cook time (minutes)')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Create recipe' })).toBeInTheDocument();
 });
+
+test('fills the ingredient dropdown from the server', async () => {
+  render(<CreateRecipePage />);
+
+  // The page should ask the server for the ingredients
+  expect(fetch).toHaveBeenCalledWith('/api/ingredients');
+
+  // The names should appear as choices once the answer arrives
+  const dropdown = screen.getByLabelText('Ingredient');
+  expect(await screen.findByRole('option', { name: 'Oats' })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Milk' })).toBeInTheDocument();
+  expect(dropdown).toContainElement(screen.getByRole('option', { name: 'Oats' }));
+});
