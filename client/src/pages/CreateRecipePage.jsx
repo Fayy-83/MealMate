@@ -1,0 +1,218 @@
+import { useEffect, useState } from 'react';
+
+// The create-recipe page. The creator fills in the recipe here, and the
+// server works out its price and macros.
+export default function CreateRecipePage() {
+  // The ingredients the creator can choose from (from the server)
+  const [ingredients, setIngredients] = useState([]);
+
+  // What's typed in the recipe's boxes
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    instructions: '',
+    servings: '',
+    cook_time_minutes: '',
+  });
+
+  // What's currently picked in the dropdown and typed in the Quantity box
+  const [chosenId, setChosenId] = useState('');
+  const [quantity, setQuantity] = useState('');
+
+  // The ingredients added to this recipe so far
+  const [recipeIngredients, setRecipeIngredients] = useState([]);
+
+  // The recipe the server sends back after it's created (with its totals)
+  const [createdRecipe, setCreatedRecipe] = useState(null);
+    // The problems the server found with the recipe, if any
+  const [errors, setErrors] = useState([]);
+
+  // When the page first opens, ask the server for the ingredient list
+  useEffect(() => {
+    fetch('/api/ingredients')
+      .then((res) => res.json())
+      .then((data) => setIngredients(data));
+  }, []);
+
+  // Update one box in the form. The box's "name" says which one.
+  function handleChange(event) {
+    setForm({ ...form, [event.target.name]: event.target.value });
+  }
+
+  // Add the chosen ingredient and quantity to the recipe's list
+  function addIngredient() {
+    const chosen = ingredients.find((ingredient) => String(ingredient.id) === chosenId);
+    setRecipeIngredients([
+      ...recipeIngredients,
+      { ingredient_id: chosen.id, name: chosen.name, quantity_g: Number(quantity) },
+    ]);
+    // Clear the boxes, ready for the next ingredient
+    setChosenId('');
+    setQuantity('');
+  }
+
+  // Send the recipe to the server, which saves it and works out its totals
+  async function handleSubmit(event) {
+    event.preventDefault(); // stop the browser reloading the page
+
+    const recipe = {
+      title: form.title,
+      description: form.description,
+      instructions: form.instructions,
+      servings: Number(form.servings),
+      // Optional: if the box is empty, leave it out so the server skips it
+      cook_time_minutes: form.cook_time_minutes === '' ? undefined : Number(form.cook_time_minutes),
+      // The server only wants the id and grams, not the name
+      ingredients: recipeIngredients.map((item) => ({
+        ingredient_id: item.ingredient_id,
+        quantity_g: item.quantity_g,
+      })),
+    };
+
+        // Send the recipe. If the server can't be reached, or its reply isn't
+    // JSON, show a friendly message instead of crashing.
+    let res;
+    let data;
+    try {
+      res = await fetch('/api/recipes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(recipe),
+      });
+      data = await res.json();
+    } catch {
+      setErrors(['Something went wrong saving your recipe. Please try again.']);
+      setCreatedRecipe(null);
+      return;
+    }
+    
+    // 400 means the server found problems with the recipe
+    if (res.status === 400) {
+      setErrors(data.errors);
+      setCreatedRecipe(null);
+      return;
+    }
+
+     // Any other failure (e.g. 500, a database problem): show a friendly message
+    if (!res.ok) {
+      setErrors(['Something went wrong saving your recipe. Please try again.']);
+      setCreatedRecipe(null);
+      return;
+    }
+
+    setErrors([]);
+    setCreatedRecipe(data);
+  }
+
+  return (
+    <section>
+      <h2>Create a recipe</h2>
+
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="title">Title</label>
+        <input id="title" name="title" type="text" value={form.title} onChange={handleChange} />
+
+        <label htmlFor="description">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          value={form.description}
+          onChange={handleChange}
+        />
+
+        <label htmlFor="instructions">Instructions</label>
+        <textarea
+          id="instructions"
+          name="instructions"
+          value={form.instructions}
+          onChange={handleChange}
+        />
+
+        <label htmlFor="servings">Servings</label>
+        <input
+          id="servings"
+          name="servings"
+          type="number"
+          min="1"
+          value={form.servings}
+          onChange={handleChange}
+        />
+
+        <label htmlFor="cook_time_minutes">Cook time (minutes)</label>
+        <input
+          id="cook_time_minutes"
+          name="cook_time_minutes"
+          type="number"
+          min="1"
+          value={form.cook_time_minutes}
+          onChange={handleChange}
+        />
+
+        <label htmlFor="ingredient">Ingredient</label>
+        <select
+          id="ingredient"
+          name="ingredient"
+          value={chosenId}
+          onChange={(event) => setChosenId(event.target.value)}
+        >
+          <option value="">Choose an ingredient</option>
+          {ingredients.map((ingredient) => (
+            <option key={ingredient.id} value={ingredient.id}>
+              {ingredient.name}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="quantity_g">Quantity (g)</label>
+        <input
+          id="quantity_g"
+          name="quantity_g"
+          type="number"
+          min="1"
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+        />
+
+        {/* type="button" so this adds an ingredient instead of sending the form */}
+        <button type="button" onClick={addIngredient}>
+          Add ingredient
+        </button>
+
+        <ul aria-label="Ingredients in this recipe">
+          {recipeIngredients.map((item) => (
+            <li key={item.ingredient_id}>
+              {item.name}: {item.quantity_g} g
+            </li>
+          ))}
+        </ul>
+
+        <button type="submit">Create recipe</button>
+      </form>
+       
+      {/* Shown when the server finds problems with the recipe */}
+      {errors.length > 0 && (
+        <ul role="alert" className="form-errors">
+          {errors.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
+
+      {/* Shown once the server has created the recipe */}
+      {createdRecipe && (
+        <section aria-label="New recipe">
+          <h3>{createdRecipe.title}</h3>
+          <p>Total price: €{createdRecipe.totalPrice.toFixed(2)}</p>
+          <p>Price per serving: €{createdRecipe.pricePerServing.toFixed(2)}</p>
+          <h4>Per serving</h4>
+          <ul>
+            <li>Calories: {createdRecipe.perServing.calories} kcal</li>
+            <li>Protein: {createdRecipe.perServing.protein} g</li>
+            <li>Carbs: {createdRecipe.perServing.carbs} g</li>
+            <li>Fat: {createdRecipe.perServing.fat} g</li>
+          </ul>
+        </section>
+      )}
+    </section>
+  );
+}
