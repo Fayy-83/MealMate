@@ -4,7 +4,7 @@ CS353 team project. A web app for finding recipes, seeing roughly how much they 
 
 ## Team
 
-Yuting, Ella, Anjitha, Conor, Darragh and Faye
+Yuting, Ella, Anjitha, Conor, Darragh, Ryan and Faye
 
 ## Built with
 
