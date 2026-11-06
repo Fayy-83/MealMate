@@ -8,18 +8,21 @@ const recipes = [
     ingredients: [{ name: 'Chicken breast' }, { name: 'White rice (dry)' }],
     pricePerServing: 2.34,
     perServing: { calories: 586, protein: 43.9 },
+    cook_time_minutes: 25,
   },
   {
     title: 'Tomato and garlic pasta',
     ingredients: [{ name: 'Pasta (dry)' }, { name: 'Tinned tomatoes' }],
     pricePerServing: 1.0,
     perServing: { calories: 494, protein: 15.4 },
+    cook_time_minutes: 15,
   },
   {
     title: 'Overnight oats with banana',
     ingredients: [{ name: 'Porridge oats' }, { name: 'Banana' }],
     pricePerServing: 0.94,
     perServing: { calories: 368, protein: 22.6 },
+    cook_time_minutes: null,
   },
 ];
 
@@ -65,6 +68,30 @@ describe('filterRecipes', () => {
     const result = filterRecipes(recipes, { lowCalorie: true, maxPrice: 0.95 });
 
     expect(titles(result)).toEqual(['Overnight oats with banana']);
+  });
+
+  it('keeps recipes that take no longer than the maximum cook time', () => {
+    const result = filterRecipes(recipes, { maxCookTime: 20 });
+
+    expect(titles(result)).toEqual(['Tomato and garlic pasta']);
+  });
+
+  it('keeps recipes that take exactly the maximum cook time', () => {
+    const result = filterRecipes(recipes, { maxCookTime: 25 });
+
+    expect(titles(result)).toEqual(['Chicken stir-fry with rice', 'Tomato and garlic pasta']);
+  });
+
+  it('leaves out recipes with no cook time when filtering by cook time', () => {
+    const result = filterRecipes(recipes, { maxCookTime: 60 });
+
+    expect(titles(result)).toEqual(['Chicken stir-fry with rice', 'Tomato and garlic pasta']);
+  });
+
+  it('combines the cook time with the other filters', () => {
+    const result = filterRecipes(recipes, { maxCookTime: 30, maxPrice: 1 });
+
+    expect(titles(result)).toEqual(['Tomato and garlic pasta']);
   });
 });
 
