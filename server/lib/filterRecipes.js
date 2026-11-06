@@ -38,7 +38,12 @@ export function readFilters(query) {
   if (query.maxPrice && !Number.isNaN(maxPrice)) {
     filters.maxPrice = maxPrice;
   }
-
+  
+  const maxCookTime = Number(query.maxCookTime);
+  if (query.maxCookTime && !Number.isNaN(maxCookTime)) {
+    filters.maxCookTime = maxCookTime;
+  }
+  
   if (query.highProtein === 'true') filters.highProtein = true;
   if (query.lowCalorie === 'true') filters.lowCalorie = true;
 

@@ -80,4 +80,16 @@ describe('readFilters', () => {
 
     expect(filters).toEqual({});
   });
+
+  it('turns the maximum cook time into a number of minutes', () => {
+    const filters = readFilters({ maxCookTime: '30' });
+
+    expect(filters).toEqual({ maxCookTime: 30 });
+  });
+
+  it('ignores a maximum cook time that is not a number', () => {
+    const filters = readFilters({ maxCookTime: 'abc' });
+
+    expect(filters).toEqual({});
+  });
 });
