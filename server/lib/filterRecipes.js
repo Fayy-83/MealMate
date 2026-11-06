@@ -41,6 +41,17 @@ export function readFilters(query) {
 
   if (query.highProtein === 'true') filters.highProtein = true;
   if (query.lowCalorie === 'true') filters.lowCalorie = true;
+  
+    // e.g. ingredients=4,9 becomes [4, 9]. Anything that isn't a whole number is skipped.
+  if (query.ingredients) {
+    const ids = String(query.ingredients)
+      .split(',')
+      .filter((part) => part.trim() !== '')
+      .map(Number)
+      .filter((id) => Number.isInteger(id));
+
+    if (ids.length > 0) filters.ingredients = ids;
+  }
 
   return filters;
 }

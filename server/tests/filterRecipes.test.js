@@ -80,4 +80,22 @@ describe('readFilters', () => {
 
     expect(filters).toEqual({});
   });
+
+  it('turns a comma-separated list of ingredient ids into numbers', () => {
+    const filters = readFilters({ ingredients: '4,9' });
+
+    expect(filters).toEqual({ ingredients: [4, 9] });
+  });
+
+  it('skips ingredient ids that are not numbers', () => {
+    const filters = readFilters({ ingredients: '4,abc,,9' });
+
+    expect(filters).toEqual({ ingredients: [4, 9] });
+  });
+
+  it('leaves out the ingredient filter when no ids are valid', () => {
+    const filters = readFilters({ ingredients: 'abc' });
+
+    expect(filters).toEqual({});
+  });
 });
