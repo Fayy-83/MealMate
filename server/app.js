@@ -13,7 +13,7 @@ const RECIPE_FIELDS = `
   id, title, description, instructions, servings, cook_time_minutes,
   recipe_ingredients (
     quantity_g,
-    ingredient:ingredients ( name, price_per_100g, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g )
+    ingredient:ingredients ( id, name, price_per_100g, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g )
   )
 `;
 
