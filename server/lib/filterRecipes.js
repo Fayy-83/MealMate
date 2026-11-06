@@ -21,6 +21,13 @@ export function filterRecipes(recipes, filters) {
     if (filters.highProtein && recipe.perServing.protein < HIGH_PROTEIN_GRAMS) return false;
     if (filters.lowCalorie && recipe.perServing.calories > LOW_CALORIE_LIMIT) return false;
 
+     // The recipe must contain every chosen ingredient, not just one of them
+    if (filters.ingredients) {
+      const idsInRecipe = recipe.ingredients.map((item) => item.id);
+      const hasAll = filters.ingredients.every((id) => idsInRecipe.includes(id));
+      if (!hasAll) return false;
+    }
+    
     return true;
   });
 }
