@@ -1,121 +1,63 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="login-page">
+      <section className="food-panel">
+        <img
+          className="food-photo"
+          src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=85"
+          alt="A colourful fresh salad"
+        />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
+        <div className="recipe-card">
+          <p className="recipe-label">TODAY'S PICK</p>
+          <h2>Sunset citrus salad</h2>
+          <p className="recipe-meta">◷ 20 min　♧ Serves 4　♨ Easy</p>
           <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
+            <li>Ripe cherry tomatoes</li>
+            <li>Blood orange slices</li>
+            <li>Crumbled feta & basil</li>
           </ul>
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <section className="login-panel">
+        <div className="brand-icon">♧</div>
+        <p className="welcome-label">WELCOME TO MEALMATE</p>
+        <h1>
+          Welcome to your <span>recipe box</span>
+        </h1>
+        <p className="intro">
+          Save the dishes you love, plan what to cook, and share them with friends.
+        </p>
+
+        <div className="login-card">
+          <div className="tab-row">
+            <button className="tab active" type="button">Sign in</button>
+            <button className="tab" type="button">Create account</button>
+          </div>
+
+          <form>
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" placeholder="you@kitchen.com" />
+
+            <label htmlFor="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••" />
+
+            <button className="forgot-button" type="button">Forgot password?</button>
+            <button className="sign-in-button" type="button">Sign in</button>
+          </form>
+
+          <div className="or-row"><span />or<span /></div>
+          <button className="google-button" type="button">
+            <span className="google-g">G</span> Continue with Google
+          </button>
+        </div>
+
+        <p className="footer-note">Cook something colourful today.</p>
+      </section>
+    </main>
   )
 }
 
