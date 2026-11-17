@@ -1,0 +1,110 @@
+/* The home page: heading, search form and the list of recipes */
+
+.home {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.home-intro {
+  padding: 2rem 0 1.5rem;
+}
+
+.home-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.home-subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* Search form: text box, price box and button on one row, filters underneath */
+.search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.search-field label {
+  display: block;
+  margin: 0 0 0.35rem 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.search-checks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* The filter tick boxes, styled as pills */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.check:has(input:checked) {
+  background: var(--peach);
+  border-color: var(--pink-line);
+}
+
+.check input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--pink);
+}
+
+/* On phones, stack everything in one column, with the button last */
+@media (max-width: 40rem) {
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .search-button {
+    order: 1;
+  }
+}
+
+/* Results */
+.home-count {
+  margin: 2rem 0 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.home-status {
+  margin: 2rem 0;
+  color: var(--muted);
+}
+
+.home-error {
+  color: var(--error);
+}
+
+.recipe-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

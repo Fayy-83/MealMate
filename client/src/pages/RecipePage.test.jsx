@@ -1,0 +1,86 @@
+import { test, expect, vi, afterEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import RecipePage from './RecipePage.jsx';
+
+// One recipe, in the same shape the real GET /api/recipes/:id sends back
+const recipe = {
+  id: 1,
+  title: 'Chicken stir-fry with rice',
+  description: 'A quick, high-protein dinner.',
+  instructions: 'Cook the rice. Fry the chicken. Mix them together.',
+  servings: 2,
+  cook_time_minutes: 25,
+  ingredients: [
+    { name: 'Chicken breast', quantity_g: 300 },
+    { name: 'White rice (dry)', quantity_g: 150 },
+  ],
+  totalPrice: 4.68,
+  pricePerServing: 2.34,
+  perServing: { calories: 586, protein: 43.9, carbs: 72.7, fat: 12.4 },
+};
+
+// Makes the pretend server answer with a given status and data
+function serverReplies(status, data) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: status < 400, status, json: async () => data })),
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+// Opens the page at an address like /recipes/1, the same way App.jsx does
+function showRecipePage(address) {
+  render(
+    <MemoryRouter initialEntries={[address]}>
+      <Routes>
+        <Route path="/recipes/:id" element={<RecipePage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+test('asks the server for the recipe in the address', async () => {
+  serverReplies(200, recipe);
+  showRecipePage('/recipes/1');
+
+  await screen.findByRole('heading', { name: 'Chicken stir-fry with rice' });
+  expect(fetch).toHaveBeenCalledWith('/api/recipes/1');
+});
+
+test('shows the ingredients, method, price and macros', async () => {
+  serverReplies(200, recipe);
+  showRecipePage('/recipes/1');
+
+  expect(await screen.findByRole('heading', { name: 'Chicken stir-fry with rice' })).toBeInTheDocument();
+  expect(screen.getByText('Chicken breast')).toBeInTheDocument();
+  expect(screen.getByText('300 g')).toBeInTheDocument();
+  expect(screen.getByText(/Fry the chicken/)).toBeInTheDocument();
+  expect(screen.getByText('€2.34')).toBeInTheDocument();
+  expect(screen.getByText('€4.68 for 2 servings')).toBeInTheDocument();
+  expect(screen.getByText('586 kcal')).toBeInTheDocument();
+  expect(screen.getByText('43.9 g')).toBeInTheDocument();
+});
+
+test('says so when the recipe does not exist', async () => {
+  serverReplies(404, { error: 'Recipe not found' });
+  showRecipePage('/recipes/999');
+
+  expect(await screen.findByRole('heading', { name: 'Recipe not found' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Back to all recipes' })).toHaveAttribute('href', '/');
+});
+
+test('shows a message when the recipe cannot be loaded', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      throw new Error('Server not running');
+    }),
+  );
+  showRecipePage('/recipes/1');
+
+  expect(await screen.findByRole('alert')).toHaveTextContent("This recipe couldn't be loaded");
+});
