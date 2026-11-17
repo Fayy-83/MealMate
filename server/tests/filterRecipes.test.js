@@ -5,19 +5,19 @@ import { filterRecipes, readFilters } from '../lib/filterRecipes.js';
 const recipes = [
   {
     title: 'Chicken stir-fry with rice',
-    ingredients: [{ name: 'Chicken breast' }, { name: 'White rice (dry)' }],
+    ingredients: [{ id: 1, name: 'Chicken breast' }, { id: 2, name: 'White rice (dry)' }],
     pricePerServing: 2.34,
     perServing: { calories: 586, protein: 43.9 },
   },
   {
     title: 'Tomato and garlic pasta',
-    ingredients: [{ name: 'Pasta (dry)' }, { name: 'Tinned tomatoes' }],
+    ingredients: [{ id: 3, name: 'Pasta (dry)' }, { id: 4, name: 'Tinned tomatoes' }],
     pricePerServing: 1.0,
     perServing: { calories: 494, protein: 15.4 },
   },
   {
     title: 'Overnight oats with banana',
-    ingredients: [{ name: 'Porridge oats' }, { name: 'Banana' }],
+    ingredients: [{ id: 5, name: 'Porridge oats' }, { id: 6, name: 'Banana' }],
     pricePerServing: 0.94,
     perServing: { calories: 368, protein: 22.6 },
   },
@@ -66,6 +66,31 @@ describe('filterRecipes', () => {
 
     expect(titles(result)).toEqual(['Overnight oats with banana']);
   });
+
+   it('keeps recipes that contain the chosen ingredient', () => {
+    const result = filterRecipes(recipes, { ingredients: [6] });
+
+    expect(titles(result)).toEqual(['Overnight oats with banana']);
+  });
+
+  it('keeps only recipes that contain every chosen ingredient', () => {
+    const result = filterRecipes(recipes, { ingredients: [1, 2] });
+
+    expect(titles(result)).toEqual(['Chicken stir-fry with rice']);
+  });
+
+  it('leaves out recipes that have only some of the chosen ingredients', () => {
+    // Chicken (1) is in the stir-fry and pasta (3) is in the pasta dish, but no recipe has both
+    const result = filterRecipes(recipes, { ingredients: [1, 3] });
+
+    expect(result).toEqual([]);
+  });
+
+  it('works together with the other filters', () => {
+    const result = filterRecipes(recipes, { ingredients: [4], lowCalorie: true });
+
+    expect(titles(result)).toEqual(['Tomato and garlic pasta']);
+  });
 });
 
 describe('readFilters', () => {
@@ -77,6 +102,24 @@ describe('readFilters', () => {
 
   it('ignores options that are missing or not valid', () => {
     const filters = readFilters({ maxPrice: 'abc', highProtein: 'false' });
+
+    expect(filters).toEqual({});
+  });
+
+  it('turns a comma-separated list of ingredient ids into numbers', () => {
+    const filters = readFilters({ ingredients: '4,9' });
+
+    expect(filters).toEqual({ ingredients: [4, 9] });
+  });
+
+  it('skips ingredient ids that are not numbers', () => {
+    const filters = readFilters({ ingredients: '4,abc,,9' });
+
+    expect(filters).toEqual({ ingredients: [4, 9] });
+  });
+
+  it('leaves out the ingredient filter when no ids are valid', () => {
+    const filters = readFilters({ ingredients: 'abc' });
 
     expect(filters).toEqual({});
   });

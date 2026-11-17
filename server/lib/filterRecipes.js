@@ -21,6 +21,13 @@ export function filterRecipes(recipes, filters) {
     if (filters.highProtein && recipe.perServing.protein < HIGH_PROTEIN_GRAMS) return false;
     if (filters.lowCalorie && recipe.perServing.calories > LOW_CALORIE_LIMIT) return false;
 
+     // The recipe must contain every chosen ingredient, not just one of them
+    if (filters.ingredients) {
+      const idsInRecipe = recipe.ingredients.map((item) => item.id);
+      const hasAll = filters.ingredients.every((id) => idsInRecipe.includes(id));
+      if (!hasAll) return false;
+    }
+    
     return true;
   });
 }
@@ -41,6 +48,17 @@ export function readFilters(query) {
 
   if (query.highProtein === 'true') filters.highProtein = true;
   if (query.lowCalorie === 'true') filters.lowCalorie = true;
+  
+    // e.g. ingredients=4,9 becomes [4, 9]. Anything that isn't a whole number is skipped.
+  if (query.ingredients) {
+    const ids = String(query.ingredients)
+      .split(',')
+      .filter((part) => part.trim() !== '')
+      .map(Number)
+      .filter((id) => Number.isInteger(id));
+
+    if (ids.length > 0) filters.ingredients = ids;
+  }
 
   return filters;
 }

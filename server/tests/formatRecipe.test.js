@@ -14,6 +14,7 @@ const row = {
     {
       quantity_g: 300,
       ingredient: {
+        id: 4,
         name: 'Chicken breast',
         price_per_100g: 1.1,
         calories_per_100g: 120,
@@ -25,6 +26,7 @@ const row = {
     {
       quantity_g: 150,
       ingredient: {
+        id: 9,
         name: 'White rice (dry)',
         price_per_100g: 0.2,
         calories_per_100g: 360,
@@ -50,8 +52,8 @@ describe('formatRecipe', () => {
     const recipe = formatRecipe(row);
 
     expect(recipe.ingredients).toEqual([
-      { name: 'Chicken breast', quantity_g: 300 },
-      { name: 'White rice (dry)', quantity_g: 150 },
+      { id: 4, name: 'Chicken breast', quantity_g: 300 },
+      { id: 9, name: 'White rice (dry)', quantity_g: 150 },
     ]);
   });
 
