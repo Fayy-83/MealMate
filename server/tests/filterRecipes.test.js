@@ -93,6 +93,13 @@ describe('filterRecipes', () => {
 
     expect(titles(result)).toEqual(['Tomato and garlic pasta']);
   });
+
+    it('combines the cook time with the ingredient filter', () => {
+    // Chicken (1) is only in the stir-fry, which takes 25 minutes, so nothing is quick enough
+    const result = filterRecipes(recipes, { ingredients: [1], maxCookTime: 20 });
+
+    expect(result).toEqual([]);
+  });
 });
 
 describe('readFilters', () => {
