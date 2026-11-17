@@ -1,32 +1,24 @@
-* {
-    box-sizing: border-box;
-  }
-  
-  body {
-    margin: 0;
-    font-family: Inter, "Segoe UI", sans-serif;
-    color: #3c2437;
-    background: #fff4e9;
-  }
-  
-  button,
-  input {
-    font: inherit;
-  }
-  
-  button {
-    cursor: pointer;
-  }
-  
-  #root {
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
-    margin: 0;
-    border: 0;
-    text-align: left;
-  }
-  
+/* Styles for the login page only.
+   CSS imported by one page still applies to every page on the site, so every
+   rule here starts with .login-page or uses a class only this page has.
+   A rule like body { } or .recipe-card { } here would change other pages too. */
+
+/* :where( ) keeps these rules weak, so the classes below can still change
+   the font size of a button or box */
+:where(.login-page),
+:where(.login-page) * {
+  box-sizing: border-box;
+}
+
+:where(.login-page) button,
+:where(.login-page) input {
+  font: inherit;
+}
+
+:where(.login-page) button {
+  cursor: pointer;
+}
+
   .login-page {
     min-height: 100vh;
     display: grid;
@@ -34,10 +26,10 @@
     gap: clamp(36px, 7vw, 110px);
     align-items: center;
     padding: 40px clamp(28px, 7.8vw, 120px);
+    color: #3c2437;
     background:
       radial-gradient(circle at 92% 10%, #ffd8c8 0, transparent 24%),
-      radial-gradient(circle at 70% 100%, #f9d8df 0, transparent 28%),
-      #fff4e9;
+      radial-gradient(circle at 70% 100%, #f9d8df 0, transparent 28%);
   }
   
   .food-panel {
@@ -56,7 +48,7 @@
     object-fit: cover;
   }
   
-  .recipe-card {
+  .pick-card {
     position: absolute;
     left: 28px;
     right: 28px;
@@ -75,7 +67,7 @@
     letter-spacing: 1.6px;
   }
   
-  .recipe-card h2 {
+  .pick-card h2 {
     margin: 0 0 12px;
     font-size: clamp(21px, 2vw, 28px);
     letter-spacing: -0.8px;
@@ -90,7 +82,7 @@
     font-size: 12px;
   }
   
-  .recipe-card ul {
+  .pick-card ul {
     margin: 0;
     padding-left: 18px;
     color: #80677a;
@@ -98,7 +90,7 @@
     line-height: 1.9;
   }
   
-  .recipe-card li::marker {
+  .pick-card li::marker {
     color: #ff8b2a;
   }
   
@@ -274,6 +266,21 @@
     font-weight: 800;
   }
   
+  .login-page .form-message {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .login-page .form-error {
+    color: var(--error);
+  }
+
+  .sign-in-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
   .footer-note {
     margin: 28px 0 0;
     color: #96788a;
@@ -303,7 +310,7 @@
       border-radius: 22px;
     }
   
-    .recipe-card {
+    .pick-card {
       left: 14px;
       right: 14px;
       bottom: 14px;
