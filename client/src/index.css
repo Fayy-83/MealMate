@@ -1,22 +1,193 @@
-/* Our styles. This file does the same job as style.css in a plain HTML site:
-   everything here applies to every page. Add or replace styles as you like. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap');
+
+/* Styles for every page, following the team's MealMate login page design.
+   Page-specific styles live next to each page, e.g. pages/HomePage.css. */
+
+/* The app's colours. Change one here and it changes everywhere. */
+:root {
+  --blush: #f2e1d9; /* page background */
+  --cream: #fcf7f4; /* cards and panels */
+  --peach: #f7e6de; /* text boxes and chips */
+  --line: #ead0c3; /* borders */
+  --pink-line: #dc8fae; /* borders on hover and on selected filters */
+  --ink: #2b1b22; /* main text */
+  --muted: #6f5a61; /* secondary text */
+  --link: #b23468; /* links */
+  --orange: #c8551f; /* icons */
+  --pink: #c9346f;
+  /* The orange to purple gradient from the design, a little darker so white text stays readable */
+  --gradient: linear-gradient(90deg, #c8551f, #c9346f 55%, #7a45c4);
+  --error: #b42318;
+
+  font-family: 'Outfit', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--blush);
+}
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
 }
 
-header {
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid #7a45c4;
+  outline-offset: 2px;
+}
+
+/* The header at the top of every page, and the page width */
+.site-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2rem;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
 }
 
-nav a {
-  margin-left: 1rem;
+.site-header .logo {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* The MealMate name in the gradient, like on the login page design */
+.site-header .logo a {
+  text-decoration: none;
+  color: transparent;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-header nav a {
+  padding: 0.25rem 0;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.site-header nav a:hover {
+  color: var(--link);
+}
+
+/* NavLink adds the "active" class to the link for the page you're on */
+.site-header nav a.active {
+  border-bottom-color: var(--pink);
+}
+
+.site-header nav a.nav-button {
+  padding: 0.45rem 1.1rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.site-header nav a.nav-button.active {
+  border-color: var(--pink-line);
 }
 
 main {
-  padding: 1rem 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+
+/* The gradient pill button */
+.button {
+  padding: 0.7rem 1.6rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--gradient);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.button:hover {
+  filter: brightness(0.92);
+}
+
+/* Pill-shaped text boxes */
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--peach);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* Chips, like "20 minutes" and "€20" on the login page design */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: var(--peach);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.chip svg {
+  flex-shrink: 0;
+  color: var(--orange);
+}
+
+.chip-price {
+  background: #ffffff;
+  border-color: var(--pink-line);
+}
+
+.chip-price-amount {
+  font-weight: 700;
+}
+
+/* Recipe photos, and the placeholder shown until recipes have photos */
+.recipe-image {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.recipe-image-empty {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, #f6d6c2, #f0c3d2 55%, #d9cbf1);
+}
+
+.recipe-image-empty svg {
+  width: 3.5rem;
+  height: 3.5rem;
 }

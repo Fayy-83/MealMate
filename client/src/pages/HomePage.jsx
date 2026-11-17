@@ -1,10 +1,168 @@
-// The home page. Write the page's HTML inside return ( ... ),
-// using className instead of class.
+import { useEffect, useState } from 'react';
+import RecipeCard from '../components/RecipeCard.jsx';
+import './HomePage.css';
+
+// Builds the address to ask the server for, e.g.
+// /api/recipes?search=chicken&maxPrice=3&highProtein=true
+// Filters that are left empty aren't sent.
+function recipesAddress(filters) {
+  const params = new URLSearchParams();
+  if (filters.search.trim()) params.append('search', filters.search.trim());
+  if (filters.maxPrice !== '') params.append('maxPrice', filters.maxPrice);
+  if (filters.highProtein) params.append('highProtein', 'true');
+  if (filters.lowCalorie) params.append('lowCalorie', 'true');
+
+  const query = params.toString();
+  return query ? `/api/recipes?${query}` : '/api/recipes';
+}
+
+// The home page: a search bar with filters, and the recipes that match
 export default function HomePage() {
+  // What's typed or ticked in the search form
+  const [filters, setFilters] = useState({
+    search: '',
+    maxPrice: '',
+    highProtein: false,
+    lowCalorie: false,
+  });
+
+  // The address the recipes were last fetched from. Changing it fetches again.
+  const [address, setAddress] = useState('/api/recipes');
+
+  const [recipes, setRecipes] = useState([]);
+  const [status, setStatus] = useState('loading'); // 'loading', 'ready' or 'error'
+
+  // Fetch the recipes when the page opens, and again after each new search
+  useEffect(() => {
+    let ignore = false; // set when a newer search starts, so an old answer is ignored
+
+    fetch(address)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server replied ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (ignore) return;
+        setRecipes(data);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!ignore) setStatus('error');
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [address]);
+
+  // Update one box in the form. Checkboxes use "checked" instead of "value".
+  function handleChange(event) {
+    const { name, type, checked, value } = event.target;
+    setFilters({ ...filters, [name]: type === 'checkbox' ? checked : value });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault(); // stop the browser reloading the page
+
+    const newAddress = recipesAddress(filters);
+    if (newAddress !== address) {
+      setStatus('loading');
+      setAddress(newAddress);
+    }
+  }
+
   return (
-    <section>
-      <h2>Home</h2>
-      <p>Recipes will go here.</p>
+    <section className="home">
+      <div className="home-intro">
+        <h2 className="home-title">Find something to cook</h2>
+        <p className="home-subtitle">Every recipe shows what it costs and its macros per serving.</p>
+      </div>
+
+      <form className="search-form" role="search" onSubmit={handleSubmit}>
+        <div className="search-field search-field-text">
+          <label htmlFor="search">Search recipes or ingredients</label>
+          <input
+            id="search"
+            className="input"
+            name="search"
+            type="search"
+            placeholder="e.g. chicken, pasta, oats"
+            value={filters.search}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="search-field search-field-price">
+          <label htmlFor="maxPrice">Max price per serving (€)</label>
+          <input
+            id="maxPrice"
+            className="input"
+            name="maxPrice"
+            type="number"
+            min="0"
+            step="0.5"
+            inputMode="decimal"
+            value={filters.maxPrice}
+            onChange={handleChange}
+          />
+        </div>
+
+        <button type="submit" className="button search-button">
+          Search
+        </button>
+
+        <div className="search-checks">
+          <label className="check">
+            <input
+              type="checkbox"
+              name="highProtein"
+              checked={filters.highProtein}
+              onChange={handleChange}
+            />
+            High protein (30 g or more)
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              name="lowCalorie"
+              checked={filters.lowCalorie}
+              onChange={handleChange}
+            />
+            Low calorie (500 kcal or less)
+          </label>
+        </div>
+      </form>
+
+      {status === 'loading' && (
+        <p className="home-status" role="status">
+          Loading recipes…
+        </p>
+      )}
+
+      {status === 'error' && (
+        <p className="home-status home-error" role="alert">
+          Recipes couldn't be loaded. Refresh the page to try again.
+        </p>
+      )}
+
+      {status === 'ready' && recipes.length === 0 && (
+        <p className="home-status">No recipes match. Try another word or remove a filter.</p>
+      )}
+
+      {status === 'ready' && recipes.length > 0 && (
+        <>
+          <p className="home-count">
+            {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
+          </p>
+          <ul className="recipe-list">
+            {recipes.map((recipe) => (
+              <li key={recipe.id}>
+                <RecipeCard recipe={recipe} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

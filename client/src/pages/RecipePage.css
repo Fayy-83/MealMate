@@ -1,0 +1,169 @@
+/* One recipe's page */
+
+.recipe {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.recipe-back {
+  display: inline-block;
+  margin: 1.25rem 0 1rem;
+  font-weight: 600;
+}
+
+.recipe-hero {
+  height: clamp(12rem, 32vw, 20rem);
+  border-radius: 24px;
+}
+
+/* Until recipes have photos, keep the placeholder short */
+.recipe-hero.recipe-image-empty {
+  height: 8rem;
+}
+
+.recipe-header {
+  padding: 1.5rem 0 1.75rem;
+}
+
+.recipe-title {
+  margin: 0 0 0.9rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.recipe-header .chips {
+  margin-bottom: 1rem;
+}
+
+.recipe-description {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* One column on phones; on wider screens the nutrition panel sits on the right */
+.recipe-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.recipe-aside {
+  order: -1; /* on phones, show the nutrition before the ingredients */
+}
+
+@media (min-width: 52rem) {
+  .recipe-layout {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: start;
+  }
+
+  .recipe-aside {
+    order: 0;
+  }
+}
+
+/* Cream panels for the ingredients, method and nutrition */
+.recipe-section,
+.nutrition {
+  padding: 1.25rem 1.5rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.recipe-section + .recipe-section {
+  margin-top: 1.5rem;
+}
+
+.recipe-section h3,
+.nutrition-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ingredient-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredient {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.ingredient:last-child {
+  border-bottom: 0;
+}
+
+.ingredient-amount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recipe-method {
+  margin: 0;
+  line-height: 1.7;
+  white-space: pre-line; /* keeps any line breaks the creator typed */
+}
+
+.nutrition-rows {
+  margin: 0;
+}
+
+.nutrition-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.nutrition-row dt {
+  color: var(--muted);
+}
+
+.nutrition-row dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nutrition-row-main dd {
+  font-size: 1.5rem;
+}
+
+.recipe-total {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* Loading, error and not-found messages */
+.recipe-status {
+  margin: 2.5rem 0;
+  color: var(--muted);
+}
+
+.recipe-error {
+  color: var(--error);
+}
+
+.recipe-missing {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2.5rem 0;
+}
+
+.recipe-missing h2 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
