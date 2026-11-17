@@ -20,6 +20,12 @@ export function filterRecipes(recipes, filters) {
     if (filters.maxPrice !== undefined && recipe.pricePerServing > filters.maxPrice) return false;
     if (filters.highProtein && recipe.perServing.protein < HIGH_PROTEIN_GRAMS) return false;
     if (filters.lowCalorie && recipe.perServing.calories > LOW_CALORIE_LIMIT) return false;
+    // Recipes with no cook time are left out, since we can't tell whether they're quick enough
+    if (filters.maxCookTime !== undefined) {
+      const time = recipe.cook_time_minutes;
+      if (time === null || time === undefined) return false;
+      if (time > filters.maxCookTime) return false;
+    }
 
      // The recipe must contain every chosen ingredient, not just one of them
     if (filters.ingredients) {
@@ -44,6 +50,11 @@ export function readFilters(query) {
   const maxPrice = Number(query.maxPrice);
   if (query.maxPrice && !Number.isNaN(maxPrice)) {
     filters.maxPrice = maxPrice;
+  }
+  
+  const maxCookTime = Number(query.maxCookTime);
+  if (query.maxCookTime && !Number.isNaN(maxCookTime)) {
+    filters.maxCookTime = maxCookTime;
   }
 
   if (query.highProtein === 'true') filters.highProtein = true;
