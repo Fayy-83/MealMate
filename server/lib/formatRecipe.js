@@ -4,6 +4,7 @@ import { calculateRecipeTotals } from './recipeTotals.js';
 // into what the front end needs, including its price and macros.
 export function formatRecipe(row) {
   const ingredients = (row.recipe_ingredients ?? []).map((item) => ({
+    id: item.ingredient.id,
     name: item.ingredient.name,
     quantity_g: Number(item.quantity_g),
     price_per_100g: Number(item.ingredient.price_per_100g),
@@ -22,7 +23,7 @@ export function formatRecipe(row) {
     instructions: row.instructions,
     servings: row.servings,
     cook_time_minutes: row.cook_time_minutes,
-    ingredients: ingredients.map((item) => ({ name: item.name, quantity_g: item.quantity_g })),
+    ingredients: ingredients.map((item) => ({ id: item.id, name: item.name, quantity_g: item.quantity_g })),
     ...totals,
   };
 }
