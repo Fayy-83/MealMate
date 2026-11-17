@@ -90,14 +90,23 @@ a {
   border-bottom-color: var(--pink);
 }
 
-.site-header nav a.nav-button {
+/* The Sign in link and the Sign out button, shaped like a pill */
+.site-header nav .nav-button {
   padding: 0.45rem 1.1rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
   background: var(--cream);
   border: 1px solid var(--line);
   border-radius: 999px;
+  cursor: pointer;
 }
 
-.site-header nav a.nav-button.active {
+.site-header nav .nav-button:hover {
+  color: var(--link);
+}
+
+.site-header nav .nav-button.active {
   border-color: var(--pink-line);
 }
 
