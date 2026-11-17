@@ -1,0 +1,97 @@
+/* A recipe card on the home page: photo on the left, details on the right */
+
+.recipe-card {
+  position: relative; /* lets the title link stretch over the whole card */
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 0.75rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.recipe-card:hover {
+  border-color: var(--pink-line);
+}
+
+.recipe-card-image {
+  height: 9.5rem;
+}
+
+.recipe-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem 0.4rem 0;
+}
+
+.recipe-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.recipe-card-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* Stretches the link over the card, so the whole card is clickable */
+.recipe-card-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.recipe-card:hover .recipe-card-title a {
+  text-decoration: underline;
+}
+
+.recipe-card-description {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Time, price and macros sit at the bottom of the card */
+.recipe-card-details {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.recipe-card-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On phones, the photo goes on top */
+@media (max-width: 34rem) {
+  .recipe-card {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .recipe-card-image {
+    height: 10rem;
+  }
+
+  /* Until recipes have photos, keep the placeholder short */
+  .recipe-card-image.recipe-image-empty {
+    height: 5rem;
+  }
+
+  .recipe-card-body {
+    padding: 0 0.25rem 0.25rem;
+  }
+}
