@@ -1,0 +1,50 @@
+*{
+    margin: 0;
+}
+header {
+    background-color: grey;
+    padding: 20px 10px;
+    width:100%;
+}
+h2{
+    padding: 50px;
+    margin: 50px 120px;
+    border: 3px solid black;
+}
+hr{
+    margin: 0 100px;
+}
+footer {
+    background-color: lightgrey;
+    padding: 20px 10px;
+    width:100%;
+}
+form{
+    float: right;
+    padding: 0 30px;
+}
+a {
+    padding: 0 30px;
+}
+h{
+    margin: 80px;
+}
+.sidebar{
+    background-color: grey;
+    position: fixed;
+    left: 0;
+    width: 100px;
+    height: 100%;
+}
+.profile{
+    float: right;
+    padding: 0 30px;
+}
+.stickyt{
+    position: sticky;
+    top:0;
+}
+.stickyb{
+    position: sticky;
+    bottom:0;
+}
