@@ -26,11 +26,22 @@ const recipes = [
   },
 ];
 
-// A pretend server that answers every request with the recipes above
+// A few ingredients, in the same shape the real GET /api/ingredients sends back
+const ingredients = [
+  { id: 1, name: 'Chicken breast' },
+  { id: 2, name: 'White rice (dry)' },
+  { id: 3, name: 'Pasta (dry)' },
+];
+
+// A pretend server: the ingredient list for /api/ingredients, and the recipes above for everything else
 beforeEach(() => {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => ({ ok: true, status: 200, json: async () => recipes })),
+    vi.fn(async (address) => ({
+      ok: true,
+      status: 200,
+      json: async () => (address === '/api/ingredients' ? ingredients : recipes),
+    })),
   );
 });
 
@@ -115,4 +126,58 @@ test('sends the cook time together with the other filters', async () => {
   await user.click(screen.getByRole('button', { name: 'Search' }));
 
   expect(fetch).toHaveBeenLastCalledWith('/api/recipes?maxPrice=3&maxCookTime=20');
+});
+
+test('shows the ingredients from the server as checkboxes', async () => {
+  showHomePage();
+
+  expect(await screen.findByLabelText('Chicken breast')).toBeInTheDocument();
+  expect(screen.getByLabelText('White rice (dry)')).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledWith('/api/ingredients');
+});
+
+test('sends the ticked ingredients to the server', async () => {
+  const user = userEvent.setup();
+  showHomePage();
+
+  await user.click(await screen.findByLabelText('Chicken breast'));
+  await user.click(screen.getByLabelText('White rice (dry)'));
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  // %2C is how a comma is written inside an address, so this means ingredients=1,2
+  expect(fetch).toHaveBeenLastCalledWith('/api/recipes?ingredients=1%2C2');
+});
+
+test('stops sending an ingredient when it is unticked', async () => {
+  const user = userEvent.setup();
+  showHomePage();
+
+  await user.click(await screen.findByLabelText('Chicken breast'));
+  await user.click(screen.getByLabelText('White rice (dry)'));
+  await user.click(screen.getByLabelText('Chicken breast'));
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(fetch).toHaveBeenLastCalledWith('/api/recipes?ingredients=2');
+});
+
+test('sends the ingredients together with the other filters', async () => {
+  const user = userEvent.setup();
+  showHomePage();
+
+  await user.click(await screen.findByLabelText('Chicken breast'));
+  await user.type(screen.getByLabelText('Max cook time (minutes)'), '20');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(fetch).toHaveBeenLastCalledWith('/api/recipes?maxCookTime=20&ingredients=1');
+});
+
+test('still shows the recipes if the ingredient list cannot be loaded', async () => {
+  fetch.mockImplementation(async (address) => {
+    if (address === '/api/ingredients') throw new Error('Server not running');
+    return { ok: true, status: 200, json: async () => recipes };
+  });
+  showHomePage();
+
+  expect(await screen.findByText('Chicken stir-fry with rice')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });

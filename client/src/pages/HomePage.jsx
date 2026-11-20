@@ -12,6 +12,7 @@ function recipesAddress(filters) {
   if (filters.maxCookTime !== '') params.append('maxCookTime', filters.maxCookTime);
   if (filters.highProtein) params.append('highProtein', 'true');
   if (filters.lowCalorie) params.append('lowCalorie', 'true');
+  if (filters.ingredients.length > 0) params.append('ingredients', filters.ingredients.join(','));
 
   const query = params.toString();
   return query ? `/api/recipes?${query}` : '/api/recipes';
@@ -26,6 +27,7 @@ export default function HomePage() {
     maxCookTime: '',
     highProtein: false,
     lowCalorie: false,
+    ingredients: [],
   });
 
   // The address the recipes were last fetched from. Changing it fetches again.
@@ -56,6 +58,26 @@ export default function HomePage() {
       ignore = true;
     };
   }, [address]);
+
+  // The ingredients the user can choose from, loaded once when the page opens.
+  // If they can't be loaded, the checkboxes just don't appear. The recipes still work.
+  const [ingredientList, setIngredientList] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/ingredients')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setIngredientList(data))
+      .catch(() => {});
+  }, []);
+
+  // Tick adds the ingredient's id to the list, untick takes it out
+  function handleIngredientChange(event) {
+    const id = Number(event.target.value);
+    const chosen = event.target.checked
+      ? [...filters.ingredients, id]
+      : filters.ingredients.filter((item) => item !== id);
+    setFilters({ ...filters, ingredients: chosen });
+  }
 
   // Update one box in the form. Checkboxes use "checked" instead of "value".
   function handleChange(event) {
@@ -148,6 +170,23 @@ export default function HomePage() {
             Low calorie (500 kcal or less)
           </label>
         </div>
+      
+         {ingredientList.length > 0 && (
+          <fieldset className="search-ingredients">
+            <legend>Ingredients I have</legend>
+            {ingredientList.map((ingredient) => (
+              <label className="check" key={ingredient.id}>
+                <input
+                  type="checkbox"
+                  value={ingredient.id}
+                  checked={filters.ingredients.includes(ingredient.id)}
+                  onChange={handleIngredientChange}
+                />
+                {ingredient.name}
+              </label>
+            ))}
+          </fieldset>
+        )}
       </form>
 
       {status === 'loading' && (
