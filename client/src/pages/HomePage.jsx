@@ -9,6 +9,7 @@ function recipesAddress(filters) {
   const params = new URLSearchParams();
   if (filters.search.trim()) params.append('search', filters.search.trim());
   if (filters.maxPrice !== '') params.append('maxPrice', filters.maxPrice);
+  if (filters.maxCookTime !== '') params.append('maxCookTime', filters.maxCookTime);
   if (filters.highProtein) params.append('highProtein', 'true');
   if (filters.lowCalorie) params.append('lowCalorie', 'true');
 
@@ -22,6 +23,7 @@ export default function HomePage() {
   const [filters, setFilters] = useState({
     search: '',
     maxPrice: '',
+    maxCookTime: '',
     highProtein: false,
     lowCalorie: false,
   });
@@ -106,7 +108,22 @@ export default function HomePage() {
             onChange={handleChange}
           />
         </div>
-
+        
+        <div className="search-field search-field-time">
+          <label htmlFor="maxCookTime">Max cook time (minutes)</label>
+          <input
+            id="maxCookTime"
+            className="input"
+            name="maxCookTime"
+            type="number"
+            min="0"
+            step="5"
+            inputMode="numeric"
+            value={filters.maxCookTime}
+            onChange={handleChange}
+          />
+        </div>
+       
         <button type="submit" className="button search-button">
           Search
         </button>

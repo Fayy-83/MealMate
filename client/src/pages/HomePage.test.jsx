@@ -93,3 +93,26 @@ test('shows a message when the recipes cannot be loaded', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent("Recipes couldn't be loaded");
 });
+
+test('sends the maximum cook time to the server', async () => {
+  const user = userEvent.setup();
+  showHomePage();
+  await screen.findByText('Chicken stir-fry with rice');
+
+  await user.type(screen.getByLabelText('Max cook time (minutes)'), '20');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(fetch).toHaveBeenLastCalledWith('/api/recipes?maxCookTime=20');
+});
+
+test('sends the cook time together with the other filters', async () => {
+  const user = userEvent.setup();
+  showHomePage();
+  await screen.findByText('Chicken stir-fry with rice');
+
+  await user.type(screen.getByLabelText('Max price per serving (€)'), '3');
+  await user.type(screen.getByLabelText('Max cook time (minutes)'), '20');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(fetch).toHaveBeenLastCalledWith('/api/recipes?maxPrice=3&maxCookTime=20');
+});
