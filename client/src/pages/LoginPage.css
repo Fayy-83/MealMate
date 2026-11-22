@@ -4,9 +4,7 @@
   
   body {
     margin: 0;
-    font-family: Inter, "Segoe UI", sans-serif;
-    color: #3c2437;
-    background: #fff4e9;
+    background: #fff3e8;
   }
   
   button,
@@ -19,52 +17,49 @@
   }
   
   #root {
-    width: 100%;
-    max-width: none;
     min-height: 100vh;
-    margin: 0;
-    border: 0;
-    text-align: left;
+    background: #fff3e8;
   }
   
   .login-page {
+    position: relative;
+    width: 100%;
     min-height: 100vh;
+    padding: 24px 5%;
+    box-sizing: border-box;
+  
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: clamp(36px, 7vw, 110px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    padding: 40px clamp(28px, 7.8vw, 120px);
-    background:
-      radial-gradient(circle at 92% 10%, #ffd8c8 0, transparent 24%),
-      radial-gradient(circle at 70% 100%, #f9d8df 0, transparent 28%),
-      #fff4e9;
+    gap: 48px;
+  
+    background: transparent;
   }
   
   .food-panel {
-    position: relative;
-    min-height: 650px;
-    overflow: hidden;
-    border-radius: 28px;
-    box-shadow: 0 22px 45px #6c3a241c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
   }
   
   .food-photo {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
-    height: 100%;
+    max-width: 460px;
+    aspect-ratio: 1 / 1;
+    height: auto;
     object-fit: cover;
+    border-radius: 28px;
   }
   
   .recipe-card {
-    position: absolute;
-    left: 28px;
-    right: 28px;
-    bottom: 28px;
-    padding: 25px 28px;
-    border-radius: 24px;
-    background: #fffdf9;
-    box-shadow: 0 15px 35px #462b2b24;
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    box-sizing: border-box;
   }
   
   .recipe-label {
@@ -104,8 +99,11 @@
   
   .login-panel {
     width: 100%;
-    max-width: 480px;
-    justify-self: center;
+    min-width: 0;
+    max-width: 560px;
+    margin: 0 auto;
+    background: transparent;
+    box-sizing: border-box;
   }
   
   .brand-icon {
@@ -318,3 +316,66 @@
       font-size: 32px;
     }
   }
+  /* Large screens */
+@media (min-width: 1400px) {
+  .login-page {
+    gap: 70px;
+    padding: 40px 8%;
+  }
+}
+
+/* Laptop and smaller desktops */
+@media (max-width: 1100px) {
+  .login-page {
+    gap: 30px;
+    padding: 24px 4%;
+  }
+
+  .food-photo {
+    max-width: 400px;
+  }
+
+  .login-panel {
+    padding: 10px;
+  }
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 24px 6% 40px;
+  }
+
+  .food-panel,
+  .login-panel {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .food-photo {
+    max-width: 420px;
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+  .login-page {
+    padding: 20px 18px 35px;
+    gap: 28px;
+  }
+
+  .food-photo {
+    max-width: 100%;
+    border-radius: 20px;
+  }
+
+  .recipe-card {
+    padding: 18px;
+  }
+
+  .login-panel {
+    padding: 0;
+  }
+}

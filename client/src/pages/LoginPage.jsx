@@ -7,7 +7,7 @@ export default function LoginPage() {
       <section className="food-panel">
         <img
           className="food-photo"
-          src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=85"
+          src="https://www.tasteofhome.com/wp-content/uploads/2025/02/Favorite-Mediterranean-Salad_EXPS_TOHcom25_41556_MD_P2_02_05_1b.jpg"
           alt="A colourful fresh salad"
         />
 
@@ -63,23 +63,10 @@ export default function LoginPage() {
               placeholder="••••••••"
             />
 
-            <button className="forgot-button" type="button">
-              Forgot password?
-            </button>
-
             <button className="sign-in-button" type="button">
               Sign in
             </button>
           </form>
-
-          <div className="or-row">
-            <span />or<span />
-          </div>
-
-          <button className="google-button" type="button">
-            <span className="google-g">G</span>
-            Continue with Google
-          </button>
         </div>
 
         <p className="footer-note">
