@@ -23,5 +23,6 @@ export function buildShoppingList(meals) {
     }
   }
 
-  return [...byId.values()];
+    // A to Z by name, so the list is easy to read in the shop
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
