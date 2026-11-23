@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { buildShoppingList } from '../lib/shoppingList';
+import { buildShoppingList, shoppingListCost } from '../lib/shoppingList';
 import './ShoppingListPage.css';
 
 // The shopping list page. The user adds meals, and the list shows every
@@ -31,6 +31,7 @@ export default function ShoppingListPage() {
 
   // Worked out fresh from the meals every time the page redraws
   const shoppingList = buildShoppingList(meals);
+  const cost = shoppingListCost(meals);
 
   return (
   <section className="shopping">
@@ -48,7 +49,7 @@ export default function ShoppingListPage() {
           <option value="">Choose a meal</option>
           {recipes.map((recipe) => (
             <option key={recipe.id} value={recipe.id}>
-              {recipe.title}
+              {`${recipe.title} (€${recipe.totalPrice.toFixed(2)})`}
             </option>
           ))}
         </select>
@@ -72,6 +73,11 @@ export default function ShoppingListPage() {
         <li key={item.id}>{`${item.name}: ${item.quantity_g} g`}</li>
       ))}
     </ul>
+    
+    {/* Only shown once a meal has been added */}
+    {meals.length > 0 && (
+      <p className="shopping-cost">{`Estimated cost: €${cost.toFixed(2)}`}</p>
+    )}
   </section>
   );
 }

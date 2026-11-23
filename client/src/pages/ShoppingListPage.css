@@ -94,6 +94,15 @@
   border-top: none;
 }
 
+/* The estimated cost, under the list, lined up on the right */
+.shopping-cost {
+  margin: 1rem 0 0;
+  padding: 0 1.25rem;
+  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 /* Hide the empty boxes before any meals are added */
 .shopping-meals:empty,
 .shopping-list:empty {
