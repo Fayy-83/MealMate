@@ -26,3 +26,14 @@ export function buildShoppingList(meals) {
     // A to Z by name, so the list is easy to read in the shop
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
+
+// The estimated cost of the shopping list: every chosen meal's price added up.
+// (This gives the same answer as pricing the combined list, because
+// 200 g + 100 g of onion costs the same as 300 g of onion.)
+export function shoppingListCost(meals) {
+  let total = 0;
+  for (const meal of meals) {
+    total += meal.totalPrice;
+  }
+  return total;
+}

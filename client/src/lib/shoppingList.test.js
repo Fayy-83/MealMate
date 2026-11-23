@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildShoppingList } from './shoppingList';
+import { buildShoppingList, shoppingListCost } from './shoppingList';
 
 describe('buildShoppingList', () => {
   it('adds together the same ingredient from different meals', () => {
@@ -44,5 +44,20 @@ describe('buildShoppingList', () => {
       { id: 9, name: 'Tomato', quantity_g: 400 },
     ]);
   });
+});
 
+
+describe('shoppingListCost', () => {
+  it('adds up the price of every chosen meal', () => {
+    const meals = [
+      { id: 1, title: 'Stir-fry', totalPrice: 4.68 },
+      { id: 2, title: 'Soup', totalPrice: 2.1 },
+    ];
+
+    expect(shoppingListCost(meals)).toBeCloseTo(6.78);
+  });
+
+  it('is 0 when no meals are chosen', () => {
+    expect(shoppingListCost([])).toBe(0);
+  });
 });
