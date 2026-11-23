@@ -26,6 +26,7 @@ export default function Header() {
           Home
         </NavLink>
         <NavLink to="/recipes/new">Create recipe</NavLink>
+        <NavLink to="/shopping-list">Shopping list</NavLink>
         {user ? (
           <button type="button" className="nav-button" onClick={handleSignOut}>
             Sign out
