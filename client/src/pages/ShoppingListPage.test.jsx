@@ -62,4 +62,17 @@ describe('ShoppingListPage', () => {
     const list = screen.getByRole('list', { name: 'Shopping list' });
     expect(within(list).getByText('Onion: 300 g')).toBeInTheDocument();
   });
+
+  it('shows the meals that have been added', async () => {
+    const user = userEvent.setup();
+    render(<ShoppingListPage />);
+
+    await addMeal(user, 'Onion soup');
+    await addMeal(user, 'Curry');
+
+    const mealList = screen.getByRole('list', { name: 'Chosen meals' });
+    expect(within(mealList).getByText('Onion soup')).toBeInTheDocument();
+    expect(within(mealList).getByText('Curry')).toBeInTheDocument();
+  });
+
 });

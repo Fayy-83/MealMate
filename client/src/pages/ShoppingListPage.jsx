@@ -48,6 +48,13 @@ export default function ShoppingListPage() {
       <button type="button" onClick={addMeal}>
         Add meal
       </button>
+            <ul aria-label="Chosen meals">
+        {meals.map((meal, index) => (
+          // The same meal can be added twice (e.g. two nights), so the
+          // position is added to the key to keep each one unique
+          <li key={`${meal.id}-${index}`}>{meal.title}</li>
+        ))}
+      </ul>
 
       <ul aria-label="Shopping list">
         {shoppingList.map((item) => (
