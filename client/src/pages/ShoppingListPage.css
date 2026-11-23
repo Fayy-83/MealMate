@@ -1,0 +1,108 @@
+/* The shopping list page. Matches the look of the home page (see HomePage.css). */
+
+.shopping {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.shopping-intro {
+  padding: 2rem 0 1.5rem;
+}
+
+.shopping-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.shopping-subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* Meal dropdown and Add meal button on one row, in a cream box */
+.shopping-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.shopping-field label {
+  display: block;
+  margin: 0 0 0.4rem 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shopping-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  font: inherit; /* use the app's font, not the browser's */
+  font-size: 1.05rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* Meals added so far, shown as pills like the home page's filters */
+.shopping-meals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping-meals li {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+  background: var(--peach);
+  border: 1px solid var(--pink-line);
+  border-radius: 999px;
+}
+
+/* The shopping list: one row per ingredient, in a cream box */
+.shopping-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.shopping-list li {
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.shopping-list li:first-child {
+  border-top: none;
+}
+
+/* Hide the empty boxes before any meals are added */
+.shopping-meals:empty,
+.shopping-list:empty {
+  display: none;
+}
+
+/* On phones, put the button under the dropdown */
+@media (max-width: 40rem) {
+  .shopping-picker {
+    grid-template-columns: 1fr;
+  }
+}

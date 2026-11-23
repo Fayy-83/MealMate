@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { buildShoppingList } from '../lib/shoppingList';
+import './ShoppingListPage.css';
 
 // The shopping list page. The user adds meals, and the list shows every
 // ingredient they need, with the same ingredient from different meals added together.
@@ -32,35 +33,45 @@ export default function ShoppingListPage() {
   const shoppingList = buildShoppingList(meals);
 
   return (
-    <section>
-      <h2>Shopping list</h2>
+  <section className="shopping">
+    <div className="shopping-intro">
+      <h2 className="shopping-title">Shopping list</h2>
+      <p className="shopping-subtitle">
+        Add your meals and we'll add up everything you need to buy.
+      </p>
+    </div>
 
-      <label htmlFor="meal">Meal</label>
-      <select id="meal" value={chosenId} onChange={(event) => setChosenId(event.target.value)}>
-        <option value="">Choose a meal</option>
-        {recipes.map((recipe) => (
-          <option key={recipe.id} value={recipe.id}>
-            {recipe.title}
-          </option>
-        ))}
-      </select>
+    <div className="shopping-picker">
+      <div className="shopping-field">
+        <label htmlFor="meal">Meal</label>
+        <select id="meal" value={chosenId} onChange={(event) => setChosenId(event.target.value)}>
+          <option value="">Choose a meal</option>
+          {recipes.map((recipe) => (
+            <option key={recipe.id} value={recipe.id}>
+              {recipe.title}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <button type="button" onClick={addMeal}>
-        Add meal
+      <button className="button" type="button" onClick={addMeal}>
+         Add meal
       </button>
-            <ul aria-label="Chosen meals">
-        {meals.map((meal, index) => (
-          // The same meal can be added twice (e.g. two nights), so the
-          // position is added to the key to keep each one unique
-          <li key={`${meal.id}-${index}`}>{meal.title}</li>
-        ))}
-      </ul>
+    </div>
 
-      <ul aria-label="Shopping list">
-        {shoppingList.map((item) => (
-          <li key={item.id}>{`${item.name}: ${item.quantity_g} g`}</li>
-        ))}
-      </ul>
-    </section>
+    <ul className="shopping-meals" aria-label="Chosen meals">
+      {meals.map((meal, index) => (
+        // The same meal can be added twice (e.g. two nights), so the
+        // position is added to the key to keep each one unique
+        <li key={`${meal.id}-${index}`}>{meal.title}</li>
+      ))}
+    </ul>
+
+    <ul className="shopping-list" aria-label="Shopping list">
+      {shoppingList.map((item) => (
+        <li key={item.id}>{`${item.name}: ${item.quantity_g} g`}</li>
+      ))}
+    </ul>
+  </section>
   );
 }
