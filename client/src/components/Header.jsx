@@ -5,7 +5,8 @@ import { signOut } from '../lib/auth.js';
 // The header at the top of every page.
 // - Links to our own pages use <Link to="..."> instead of <a href="...">
 // - NavLink is a Link that also marks the page you're on, so it can be underlined
-// - It shows Sign in or Sign out, depending on whether someone is signed in
+// - It shows Sign in or Sign out, depending on whether someone is signed in,
+//   and a link to their Saved recipes when they are
 export default function Header() {
   const user = useUser();
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function Header() {
         </NavLink>
         <NavLink to="/recipes/new">Create recipe</NavLink>
         <NavLink to="/shopping-list">Shopping list</NavLink>
+        {user && <NavLink to="/saved">Saved</NavLink>}
         {user ? (
           <button type="button" className="nav-button" onClick={handleSignOut}>
             Sign out

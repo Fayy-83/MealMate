@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import RecipeImage from '../components/RecipeImage.jsx';
+import SaveButton from '../components/SaveButton.jsx';
 import { ClockIcon, ServesIcon } from '../components/Icons.jsx';
 import './RecipePage.css';
 
@@ -96,6 +97,8 @@ export default function RecipePage() {
         </ul>
 
         {recipe.description && <p className="recipe-description">{recipe.description}</p>}
+
+        <SaveButton recipeId={recipe.id} />
       </header>
 
       <div className="recipe-layout">

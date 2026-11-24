@@ -9,13 +9,12 @@ Yuting, Ella, Anjitha, Conor, Darragh, Ryan and Faye
 ## What it does
 
 - Search recipes by name or ingredient
-- Filter by max price per serving, high protein (30 g or more) or low calorie (500 kcal or less)
+- Filter by max price per serving, max cook time, high protein (30 g or more), low calorie (500 kcal or less), or recipes that use every ingredient you pick
 - See each recipe's estimated price and its calories, protein, carbs and fat per serving, worked out from its ingredients
 - Open a recipe to see its ingredients, method and nutrition
 - Add your own recipe by picking ingredients and amounts
-- Create an account, sign in and sign out
-
-Still to come: a profile page, and cook time and ingredient filters on the home page (the server already supports both).
+- Make a shopping list from the meals you pick, with the same ingredients added together and an estimated total cost
+- Create an account, sign in, and save recipes to come back to on your Saved page
 
 ## Built with
 

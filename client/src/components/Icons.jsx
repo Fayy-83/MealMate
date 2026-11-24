@@ -46,3 +46,12 @@ export function PlateIcon() {
     </Icon>
   );
 }
+
+// A bookmark, filled in once a recipe is saved
+export function BookmarkIcon({ filled = false }) {
+  return (
+    <Icon>
+      <path d="M6.5 4h11v16l-5.5-4-5.5 4z" fill={filled ? 'currentColor' : 'none'} />
+    </Icon>
+  );
+}
