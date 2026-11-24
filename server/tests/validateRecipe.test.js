@@ -77,4 +77,19 @@ describe('validateRecipe', () => {
 
     expect(errors).toHaveLength(4);
   });
+
+  it('allows the photo link to be left out, but it must be an https web address', () => {
+    expect(validateRecipe({ ...validRecipe, image_url: '' })).toEqual([]);
+    expect(
+      validateRecipe({ ...validRecipe, image_url: 'https://images.example.com/porridge.jpg' })
+    ).toEqual([]);
+
+    expect(validateRecipe({ ...validRecipe, image_url: 'my photo' })).toEqual([
+      'Photo link must be a web address starting with https://',
+    ]);
+    // Links that run code instead of showing a picture are turned away too
+    expect(validateRecipe({ ...validRecipe, image_url: 'javascript:alert(1)' })).toEqual([
+      'Photo link must be a web address starting with https://',
+    ]);
+  });
 });

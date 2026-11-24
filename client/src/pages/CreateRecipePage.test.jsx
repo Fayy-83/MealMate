@@ -282,3 +282,42 @@ test('shows a friendly message when the server cannot be reached', async () => {
     await screen.findByText('Something went wrong saving your recipe. Please try again.'),
   ).toBeInTheDocument();
 });
+test('sends the photo link when one is given', async () => {
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({
+          id: 9,
+          title: 'Toast',
+          totalPrice: 0.4,
+          pricePerServing: 0.4,
+          perServing: { calories: 150, protein: 5, carbs: 28, fat: 2 },
+        }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.type(screen.getByLabelText('Title'), 'Toast');
+  await user.type(screen.getByLabelText('Photo link (optional)'), 'https://images.example.com/toast.jpg');
+  await user.type(screen.getByLabelText('Instructions'), 'Toast the bread.');
+  await user.type(screen.getByLabelText('Servings'), '1');
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  const recipeCall = fetch.mock.calls.find(([url]) => url === '/api/recipes');
+  const [, options] = recipeCall;
+  expect(JSON.parse(options.body).image_url).toBe('https://images.example.com/toast.jpg');
+});

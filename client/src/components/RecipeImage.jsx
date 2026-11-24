@@ -1,11 +1,23 @@
+import { useState } from 'react';
 import { PlateIcon } from './Icons.jsx';
 
-// A recipe's photo. Recipes don't have photos in the database yet, so this
-// shows a soft gradient placeholder instead. Once the recipes table has an
-// image_url column, the real photo will show here automatically.
+// A recipe's photo, from the image_url column in the recipes table.
+// Recipes without a photo show a soft gradient placeholder instead,
+// and so does a photo whose link no longer works, rather than a broken picture.
 export default function RecipeImage({ recipe, className = '' }) {
-  if (recipe.image_url) {
-    return <img className={`recipe-image ${className}`} src={recipe.image_url} alt="" />;
+  // The photo link that failed to load, if any
+  const [brokenLink, setBrokenLink] = useState(null);
+
+  if (recipe.image_url && recipe.image_url !== brokenLink) {
+    return (
+      <img
+        className={`recipe-image ${className}`}
+        src={recipe.image_url}
+        alt=""
+        loading="lazy"
+        onError={() => setBrokenLink(recipe.image_url)}
+      />
+    );
   }
 
   return (

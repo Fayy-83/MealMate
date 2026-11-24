@@ -10,7 +10,7 @@ app.use(express.json());
 // The columns to fetch for a recipe, including its ingredients and their
 // price and nutrition, so formatRecipe can work out the price and macros
 const RECIPE_FIELDS = `
-  id, title, description, instructions, servings, cook_time_minutes,
+  id, title, description, instructions, servings, cook_time_minutes, image_url,
   recipe_ingredients (
     quantity_g,
     ingredient:ingredients ( id, name, price_per_100g, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g )
@@ -88,6 +88,7 @@ app.post('/api/recipes', async (req, res) => {
       instructions: recipe.instructions.trim(),
       servings: Number(recipe.servings),
       cook_time_minutes: recipe.cook_time_minutes ? Number(recipe.cook_time_minutes) : null,
+      image_url: recipe.image_url ? String(recipe.image_url).trim() : null,
     })
     .select('id')
     .single();

@@ -86,4 +86,11 @@ describe('formatRecipe', () => {
     expect(recipe.ingredients).toEqual([]);
     expect(recipe.totalPrice).toBe(0);
   });
+
+  it('includes the photo link, or null when the recipe has none', () => {
+    const withPhoto = formatRecipe({ ...row, image_url: 'https://images.example.com/rice.jpg' });
+
+    expect(withPhoto.image_url).toBe('https://images.example.com/rice.jpg');
+    expect(formatRecipe(row).image_url).toBeNull();
+  });
 });
