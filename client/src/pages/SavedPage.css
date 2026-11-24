@@ -1,0 +1,45 @@
+/* The Saved page: heading, then the saved recipes (laid out like the home page) */
+
+.saved {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.saved-intro {
+  padding: 2rem 0 1.5rem;
+}
+
+.saved-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.saved-subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.saved-status {
+  margin: 1rem 0;
+  color: var(--muted);
+}
+
+.saved-error {
+  color: var(--error);
+}
+
+.saved-count {
+  margin: 1rem 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The "Find something to cook" link, shaped like the gradient button */
+.saved-browse {
+  display: inline-block;
+  text-decoration: none;
+}

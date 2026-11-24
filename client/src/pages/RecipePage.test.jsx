@@ -3,6 +3,12 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import RecipePage from './RecipePage.jsx';
 
+// The Save button has its own tests (SaveButton.test.jsx), so here it's a
+// stand-in that just says which recipe it was given
+vi.mock('../components/SaveButton.jsx', () => ({
+  default: ({ recipeId }) => <p>Save button for recipe {recipeId}</p>,
+}));
+
 // One recipe, in the same shape the real GET /api/recipes/:id sends back
 const recipe = {
   id: 1,
@@ -83,4 +89,11 @@ test('shows a message when the recipe cannot be loaded', async () => {
   showRecipePage('/recipes/1');
 
   expect(await screen.findByRole('alert')).toHaveTextContent("This recipe couldn't be loaded");
+});
+
+test('shows the Save button for this recipe', async () => {
+  serverReplies(200, recipe);
+  showRecipePage('/recipes/1');
+
+  expect(await screen.findByText('Save button for recipe 1')).toBeInTheDocument();
 });

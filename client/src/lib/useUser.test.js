@@ -21,8 +21,16 @@ beforeEach(() => {
   });
 });
 
-test('starts with nobody signed in', () => {
+test('gives back undefined until Supabase says who is signed in', () => {
   const { result } = renderHook(() => useUser());
+
+  expect(result.current).toBeUndefined();
+});
+
+test('gives back null when Supabase says nobody is signed in', () => {
+  const { result } = renderHook(() => useUser());
+
+  act(() => tellTheHook('INITIAL_SESSION', null));
 
   expect(result.current).toBeNull();
 });

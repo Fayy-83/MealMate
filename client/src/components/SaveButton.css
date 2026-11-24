@@ -1,0 +1,46 @@
+/* The Save recipe button on a recipe's page */
+
+.save {
+  margin-top: 1.25rem;
+}
+
+.save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.save-button:hover {
+  border-color: var(--pink-line);
+}
+
+/* Once saved: pink text and border, and the bookmark is filled in */
+.save-button[aria-pressed='true'] {
+  color: var(--pink);
+  background: var(--peach);
+  border-color: var(--pink-line);
+}
+
+.save-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.save-signin {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+
+.save-error {
+  margin: 0.5rem 0 0;
+  color: var(--error);
+}
