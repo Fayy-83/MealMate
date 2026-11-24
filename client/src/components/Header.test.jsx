@@ -34,6 +34,14 @@ test('shows a Sign in link when nobody is signed in', () => {
 
   expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Saved' })).not.toBeInTheDocument();
+});
+
+test('shows a link to the Saved page when someone is signed in', () => {
+  useUser.mockReturnValue({ id: 'user-1', email: 'aoife@example.com' });
+  renderHeader();
+
+  expect(screen.getByRole('link', { name: 'Saved' })).toHaveAttribute('href', '/saved');
 });
 
 test('shows Sign out when someone is signed in, and signs them out', async () => {
