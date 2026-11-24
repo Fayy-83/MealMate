@@ -1,0 +1,115 @@
+/* The create-recipe page. Matches the look of the home page (see HomePage.css). */
+
+.create {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.create-intro {
+  padding: 2rem 0 1.5rem;
+}
+
+.create-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.create-subtitle {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* The form sits in the same cream box as the home page's search form.
+   Two columns, so Servings and Cook time sit side by side. */
+.create-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+/* Title, Description and Instructions use the full width */
+.create-field-wide {
+  grid-column: 1 / -1;
+}
+
+.create-field label {
+  display: block;
+  margin: 0 0 0.4rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.create-field input,
+.create-field textarea,
+.create-field select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.create-field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+/* Ingredient dropdown, grams box and Add button on one row */
+.create-ingredient-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+/* Ingredients added so far, shown as pills like the home page's filters */
+.create-ingredient-list {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.create-ingredient-list li {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+  background: var(--peach);
+  border: 1px solid var(--pink-line);
+  border-radius: 999px;
+}
+
+.create .create-submit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 0.5rem;
+  padding: 0.85rem 2.25rem;
+  font-size: 1.1rem;
+}
+
+/* The new recipe's price and macros, in a matching cream box */
+.create-result {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+/* On phones, stack everything in one column */
+@media (max-width: 40rem) {
+  .create-form,
+  .create-ingredient-row {
+    grid-template-columns: 1fr;
+  }
+}

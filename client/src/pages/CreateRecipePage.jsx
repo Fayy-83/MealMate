@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './CreateRecipePage.css';
 
 // The create-recipe page. The creator fills in the recipe here, and the
 // server works out its price and macros.
@@ -104,81 +105,102 @@ export default function CreateRecipePage() {
     setCreatedRecipe(data);
   }
 
-  return (
-    <section>
-      <h2>Create a recipe</h2>
+   return (
+    <section className="create">
+      <div className="create-intro">
+        <h2 className="create-title">Create a recipe</h2>
+        <p className="create-subtitle">
+          Add your ingredients and we'll work out the price and nutrition.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="title">Title</label>
-        <input id="title" name="title" type="text" value={form.title} onChange={handleChange} />
+      <form className="create-form" onSubmit={handleSubmit}>
+        <div className="create-field create-field-wide">
+          <label htmlFor="title">Title</label>
+          <input id="title" name="title" type="text" value={form.title} onChange={handleChange} />
+        </div>
 
-        <label htmlFor="description">Description</label>
-        <textarea
-          id="description"
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-        />
+        <div className="create-field create-field-wide">
+          <label htmlFor="description">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+          />
+        </div>
 
-        <label htmlFor="instructions">Instructions</label>
-        <textarea
-          id="instructions"
-          name="instructions"
-          value={form.instructions}
-          onChange={handleChange}
-        />
+        <div className="create-field create-field-wide">
+          <label htmlFor="instructions">Instructions</label>
+          <textarea
+            id="instructions"
+            name="instructions"
+            value={form.instructions}
+            onChange={handleChange}
+          />
+        </div>
 
-        <label htmlFor="servings">Servings</label>
-        <input
-          id="servings"
-          name="servings"
-          type="number"
-          min="1"
-          value={form.servings}
-          onChange={handleChange}
-        />
+        <div className="create-field">
+          <label htmlFor="servings">Servings</label>
+          <input
+            id="servings"
+            name="servings"
+            type="number"
+            min="1"
+            value={form.servings}
+            onChange={handleChange}
+          />
+        </div>
 
-        <label htmlFor="cook_time_minutes">Cook time (minutes)</label>
-        <input
-          id="cook_time_minutes"
-          name="cook_time_minutes"
-          type="number"
-          min="1"
-          value={form.cook_time_minutes}
-          onChange={handleChange}
-        />
+        <div className="create-field">
+          <label htmlFor="cook_time_minutes">Cook time (minutes)</label>
+          <input
+            id="cook_time_minutes"
+            name="cook_time_minutes"
+            type="number"
+            min="1"
+            value={form.cook_time_minutes}
+            onChange={handleChange}
+          />
+        </div>
 
-        <label htmlFor="ingredient">Ingredient</label>
-        <select
-          id="ingredient"
-          name="ingredient"
-          value={chosenId}
-          onChange={(event) => setChosenId(event.target.value)}
-        >
-          <option value="">Choose an ingredient</option>
-          {ingredients.map((ingredient) => (
-            <option key={ingredient.id} value={ingredient.id}>
-              {ingredient.name}
-            </option>
-          ))}
-        </select>
+        <div className="create-ingredient-row">
+          <div className="create-field">
+            <label htmlFor="ingredient">Ingredient</label>
+            <select
+              id="ingredient"
+              name="ingredient"
+              value={chosenId}
+              onChange={(event) => setChosenId(event.target.value)}
+            >
+              <option value="">Choose an ingredient</option>
+              {ingredients.map((ingredient) => (
+                <option key={ingredient.id} value={ingredient.id}>
+                  {ingredient.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <label htmlFor="quantity_g">Quantity (g)</label>
-        <input
-          id="quantity_g"
-          name="quantity_g"
-          type="number"
-          min="1"
-          value={quantity}
-          onChange={(event) => setQuantity(event.target.value)}
-        />
+          <div className="create-field">
+            <label htmlFor="quantity_g">Quantity (g)</label>
+            <input
+              id="quantity_g"
+              name="quantity_g"
+              type="number"
+              min="1"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+            />
+          </div>
 
-        {/* type="button" so this adds an ingredient instead of sending the form */}
-        <button type="button" onClick={addIngredient}>
-          Add ingredient
-        </button>
+          {/* type="button" so this adds an ingredient instead of sending the form */}
+            <button className="button" type="button" onClick={addIngredient}>
+            Add ingredient
+          </button>
+        </div>
 
-        <ul aria-label="Ingredients in this recipe">
+        <ul className="create-ingredient-list" aria-label="Ingredients in this recipe">
           {recipeIngredients.map((item) => (
             <li key={item.ingredient_id}>
               {item.name}: {item.quantity_g} g
@@ -186,9 +208,11 @@ export default function CreateRecipePage() {
           ))}
         </ul>
 
-        <button type="submit">Create recipe</button>
+        <button className="button create-submit" type="submit">
+          Create recipe
+        </button>
       </form>
-       
+
       {/* Shown when the server finds problems with the recipe */}
       {errors.length > 0 && (
         <ul role="alert" className="form-errors">
@@ -200,7 +224,7 @@ export default function CreateRecipePage() {
 
       {/* Shown once the server has created the recipe */}
       {createdRecipe && (
-        <section aria-label="New recipe">
+        <section className="create-result" aria-label="New recipe">
           <h3>{createdRecipe.title}</h3>
           <p>Total price: €{createdRecipe.totalPrice.toFixed(2)}</p>
           <p>Price per serving: €{createdRecipe.pricePerServing.toFixed(2)}</p>
