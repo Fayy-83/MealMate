@@ -30,6 +30,7 @@ create table public.recipes (
   instructions text not null,
   servings integer not null default 1 check (servings > 0),
   cook_time_minutes integer check (cook_time_minutes > 0),
+  image_url text, -- a link to a photo of the dish (optional)
   author_id uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now()
 );

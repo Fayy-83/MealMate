@@ -25,6 +25,13 @@ export function validateRecipe(recipe) {
     }
   }
 
+  // The photo is optional too, but if it's given it must be an https web address.
+  // This also stops links that run code instead of showing a picture, like javascript:...
+  const photoLink = String(recipe.image_url ?? '').trim();
+  if (photoLink && !isHttpsLink(photoLink)) {
+    errors.push('Photo link must be a web address starting with https://');
+  }
+
   const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
 
   if (ingredients.length === 0) {
@@ -44,4 +51,13 @@ export function validateRecipe(recipe) {
   }
 
   return errors;
+}
+
+// True for a proper web address starting with https://
+function isHttpsLink(text) {
+  try {
+    return new URL(text).protocol === 'https:';
+  } catch {
+    return false; // not a web address at all
+  }
 }

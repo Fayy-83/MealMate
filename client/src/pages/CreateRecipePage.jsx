@@ -14,6 +14,7 @@ export default function CreateRecipePage() {
     instructions: '',
     servings: '',
     cook_time_minutes: '',
+    image_url: '',
   });
 
   // What's currently picked in the dropdown and typed in the Quantity box
@@ -63,6 +64,8 @@ export default function CreateRecipePage() {
       servings: Number(form.servings),
       // Optional: if the box is empty, leave it out so the server skips it
       cook_time_minutes: form.cook_time_minutes === '' ? undefined : Number(form.cook_time_minutes),
+      // Optional too: a link to a photo of the dish
+      image_url: form.image_url.trim() === '' ? undefined : form.image_url.trim(),
       // The server only wants the id and grams, not the name
       ingredients: recipeIngredients.map((item) => ({
         ingredient_id: item.ingredient_id,
@@ -126,6 +129,18 @@ export default function CreateRecipePage() {
             id="description"
             name="description"
             value={form.description}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="create-field create-field-wide">
+          <label htmlFor="image_url">Photo link (optional)</label>
+          <input
+            id="image_url"
+            name="image_url"
+            type="url"
+            placeholder="https://images.unsplash.com/..."
+            value={form.image_url}
             onChange={handleChange}
           />
         </div>
