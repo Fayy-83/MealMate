@@ -17,18 +17,13 @@ export default function Header() {
   }
 
   return (
-    <header className="site-header">
+	<headside>
+    <header className="site-header stickyt">
       <h1 className="logo">
-        <Link to="/">MealMate</Link>
+        <Link to="/">MM</Link>
       </h1>
-
+		<NavLink to="/" end><div class="search"></div></NavLink>
       <nav aria-label="Main">
-        <NavLink to="/" end>
-          Home
-        </NavLink>
-        <NavLink to="/recipes/new">Create recipe</NavLink>
-        <NavLink to="/shopping-list">Shopping list</NavLink>
-        {user && <NavLink to="/saved">Saved</NavLink>}
         {user ? (
           <button type="button" className="nav-button" onClick={handleSignOut}>
             Sign out
@@ -40,5 +35,12 @@ export default function Header() {
         )}
       </nav>
     </header>
+	<header className="sidebar">
+		<div class="side-item"><NavLink to="/" end>Home</NavLink></div>
+        <div class="side-item">{user && <NavLink to="/saved">Saved</NavLink>}</div>
+		<div class="side-item"><NavLink to="/shopping-list">List</NavLink></div>
+		<div class="side-item"><NavLink to="/recipes/new">Create</NavLink></div>
+	</header>
+	</headside>
   );
 }
