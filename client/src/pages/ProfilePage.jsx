@@ -1,336 +1,264 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import RecipeCard from '../components/RecipeCard.jsx';
+import { BookmarkIcon, ListIcon } from '../components/Icons.jsx';
+import { useUser } from '../lib/useUser.js';
+import { getProfile, updateProfile, MAX_NAME_LENGTH } from '../lib/profile.js';
+import { getSavedRecipeIds } from '../lib/savedRecipes.js';
+import './ProfilePage.css';
 
-import { useState } from 'react'
-import './ProfilePage.css'
+// The profile page (/profile), based on Anjitha's design: a banner with the
+// person's initial, their name and email, how many recipes they've added and
+// saved, their bio, and the recipes they've added.
+// - The name and bio come from the profiles table, and "Edit profile" saves them there
+// - "My recipes" are the recipes created while signed in (their author_id is this person)
+export default function ProfilePage() {
+  const user = useUser();
+  const userId = user?.id;
 
-function Icon({ paths = [], children, ...props }) {
+  const [profile, setProfile] = useState(null); // { display_name, bio }
+  const [myRecipes, setMyRecipes] = useState([]);
+  const [recipesFailed, setRecipesFailed] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
+  const [status, setStatus] = useState('loading'); // 'loading', 'ready' or 'error'
+  const [error, setError] = useState('');
+  const [editing, setEditing] = useState(false);
+
+  // Once we know who's signed in, load their profile, saved recipes and recipes, all at once
+  useEffect(() => {
+    if (!userId) return;
+    let ignore = false; // set if the page closes before the answers arrive
+
+    async function loadProfile() {
+      const [profileResult, savedResult, allRecipes] = await Promise.all([
+        getProfile(userId),
+        getSavedRecipeIds(userId),
+        fetch('/api/recipes')
+          .then((res) => (res.ok ? res.json() : null))
+          .catch(() => null),
+      ]);
+      if (ignore) return;
+
+      if (profileResult.error) {
+        setError(profileResult.error);
+        setStatus('error');
+        return;
+      }
+      setProfile(profileResult.profile);
+      setSavedCount(savedResult.ids.length);
+      if (allRecipes) {
+        setMyRecipes(allRecipes.filter((recipe) => recipe.author_id === userId));
+      } else {
+        setRecipesFailed(true);
+      }
+      setStatus('ready');
+    }
+
+    loadProfile();
+    return () => {
+      ignore = true;
+    };
+  }, [userId]);
+
+  // Still checking who's signed in
+  if (user === undefined) return null;
+
+  if (user === null) {
     return (
-        <svg viewBox="0 0 24 24" {...props}>
-            {paths.map(d => <path key={d} d={d}></path>)}
-            {children}
-        </svg>
-    )
-}
+      <section className="profile-page">
+        <p className="profile-status">
+          <Link to="/login">Sign in</Link> to see your profile.
+        </p>
+      </section>
+    );
+  }
 
-function StatPill({ icon, value, label }) {
+  if (status === 'loading') {
     return (
-        <div className="stat-pill">{icon}<div className="stat-details"><strong>{value}</strong><span>{label}</span></div></div>
-    )
-}
+      <section className="profile-page">
+        <p className="profile-status" role="status">
+          Loading your profile…
+        </p>
+      </section>
+    );
+  }
 
-function pickImage(event, onValid) {
-    const file = event.target.files[0]
-    if (!file) return
-    if (file.type.startsWith('image/')) onValid(file)
-    else alert('Please select an image file.')
-}
-
-const scrollToId = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-
-function Modal({ onClose, className = '', title, onSubmit, children }) {
+  if (status === 'error') {
     return (
-        <div className="modal" onClick={onClose}>
-            <div className={`modal-content ${className}`.trim()} onClick={event => event.stopPropagation()}>
-                <h2>{title}</h2>
-                <form onSubmit={onSubmit}>{children}</form>
+      <section className="profile-page">
+        <p className="profile-status profile-error" role="alert">
+          {error}
+        </p>
+      </section>
+    );
+  }
+
+  // No name set yet? Use the start of their email, e.g. "aoife" for aoife@example.com
+  const name = profile.display_name || user.email.split('@')[0];
+
+  return (
+    <section className="profile-page">
+      <div className="profile-card">
+        <div className="profile-banner" />
+        <div className="profile-avatar" aria-hidden="true">
+          {name.charAt(0).toUpperCase()}
+        </div>
+
+        <div className="profile-info">
+          <div className="profile-top-row">
+            <div>
+              <h2 className="profile-name">{name}</h2>
+              <p className="profile-email">{user.email}</p>
+              <button type="button" className="button" onClick={() => setEditing(true)}>
+                Edit profile
+              </button>
             </div>
-        </div>
-    )
-}
 
-function ModalButtons({ onCancel, submitText }) {
-    return (
-        <div className="modal-buttons">
-            <button type="button" className="cancel-button" onClick={onCancel}>Cancel</button>
-            <button type="submit" className="main-button">{submitText}</button>
-        </div>
-    )
-}
-
-function ProfilePage() {
-    const [name, setName] = useState('Username')
-    const [bio, setBio] = useState('')
-    const [privacy, setPrivacy] = useState('public')
-    const [profileImage, setProfileImage] = useState(null)
-    const [editModal, setEditModal] = useState(false)
-    const [edit, setEdit] = useState({ name: 'Username', bio: '', privacy: 'public' })
-    const [recipeModal, setRecipeModal] = useState(false)
-    const [form, setForm] = useState({ name: '', description: '', image: '', rating: 0, time: '', price: '', tags: '' })
-    const [recipes, setRecipes] = useState([])
-    const [searchTerm, setSearchTerm] = useState('')
-
-    const setEditField = key => event => setEdit({ ...edit, [key]: event.target.value })
-    const setField = key => event => setForm({ ...form, [key]: event.target.value })
-
-    const openEditProfile = () => { setEdit({ name, bio, privacy }); setEditModal(true) }
-
-    function saveProfile(event) {
-        event.preventDefault()
-        if (!edit.name.trim()) return
-        setName(edit.name.trim())
-        setBio(edit.bio.trim())
-        setPrivacy(edit.privacy)
-        setEditModal(false)
-    }
-
-    const resetRecipeForm = () => setForm({ name: '', description: '', image: '', rating: 0, time: '', price: '', tags: '' })
-    const openRecipeModal = () => { resetRecipeForm(); setRecipeModal(true) }
-
-    function uploadRecipePicture(event) {
-        pickImage(event, file => {
-            const reader = new FileReader()
-            reader.onloadend = () => setForm(previous => ({ ...previous, image: reader.result }))
-            reader.readAsDataURL(file)
-        })
-    }
-
-    function addRecipe(event) {
-        event.preventDefault()
-        if (!form.name.trim() || !form.description.trim()) return
-        if (form.rating === 0) return alert('Please select a recipe rating.')
-        const tags = form.tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '')
-        const newRecipe = { ...form, id: Date.now(), name: form.name.trim(), description: form.description.trim(), tags, liked: false, saved: false }
-        setRecipes(previous => [...previous, newRecipe])
-        setRecipeModal(false)
-        resetRecipeForm()
-    }
-
-    const toggleRecipe = (id, key) =>
-        setRecipes(previous => previous.map(r => (r.id === id ? { ...r, [key]: !r[key] } : r)))
-
-    async function shareRecipe(recipe) {
-        const shareText = `${recipe.name}\n\n${recipe.description}`
-        if (navigator.share) {
-            try { await navigator.share({ title: recipe.name, text: shareText }) }
-            catch (error) { if (error.name !== 'AbortError') console.error(error) }
-        } else if (navigator.clipboard) {
-            try { await navigator.clipboard.writeText(shareText); alert('Recipe details copied to clipboard!') }
-            catch { alert(shareText) }
-        } else {
-            alert(shareText)
-        }
-    }
-
-    const likedCount = recipes.filter(recipe => recipe.liked).length
-    const savedCount = recipes.filter(recipe => recipe.saved).length
-    const term = searchTerm.toLowerCase()
-    const filteredRecipes = recipes.filter(recipe =>
-        recipe.name.toLowerCase().includes(term) || recipe.tags.some(tag => tag.toLowerCase().includes(term))
-    )
-
-    const personIcon = <Icon className="stat-icon" paths={['M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7']}><circle cx="12" cy="8" r="4"></circle></Icon>
-
-    return (
-        <div className="app-layout">
-            <aside className="sidebar">
-                <div className="sidebar-logo"><span>MM</span></div>
-                <a href="index.html" className="sidebar-link" title="Home">
-                    <Icon paths={['M3 10.5L12 3l9 7.5', 'M5.5 9.5V21h13V9.5', 'M9 21v-7h6v7']} />
-                </a>
-                <button type="button" className="sidebar-link" title="Liked recipes" onClick={() => scrollToId('liked-recipes')}>
-                    <Icon paths={['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z']} />
-                </button>
-                <button type="button" className="sidebar-link" title="My recipes" onClick={() => scrollToId('my-recipes')}>
-                    <Icon paths={['M9 6h12', 'M9 12h12', 'M9 18h12']}>
-                        <circle cx="4" cy="6" r="1"></circle>
-                        <circle cx="4" cy="12" r="1"></circle>
-                        <circle cx="4" cy="18" r="1"></circle>
-                    </Icon>
-                </button>
-                <button type="button" className="sidebar-link" title="Add recipe" onClick={openRecipeModal}>
-                    <Icon paths={['M12 5v14', 'M5 12h14']} />
-                </button>
-            </aside>
-            <div className="main-content">
-                <header className="top-search-header">
-                    <div className="top-search-container">
-                        <Icon paths={['m16 16 4 4']}><circle cx="11" cy="11" r="7"></circle></Icon>
-                        <input type="search" placeholder="Search recipes..." value={searchTerm}
-                            onChange={event => setSearchTerm(event.target.value)} />
-                    </div>
-                </header>
-                <main className="page-content">
-                    <section className="profile-section">
-                        <div className="profile-banner"></div>
-                        <label htmlFor="profile-picture" className="profile-picture">
-                            {profileImage ? <img src={profileImage} alt="Profile" /> : <span>+</span>}
-                        </label>
-                        <input type="file" id="profile-picture" className="profile-picture-input" accept="image/*"
-                            onChange={event => pickImage(event, file => setProfileImage(URL.createObjectURL(file)))} />
-                        <div className="profile-info">
-                            <div className="profile-top-row">
-                                <div className="profile-identity">
-                                    <div className="profile-name-row">
-                                        <h2>{name}</h2>
-                                        <span className="profile-visibility">{privacy === 'public' ? 'Public' : 'Private'}</span>
-                                    </div>
-                                    <p className="profile-username">@{name.replace(/\s+/g, '').toLowerCase()}</p>
-                                    <button type="button" className="main-button profile-edit-button" onClick={openEditProfile}>
-                                        Edit Profile
-                                    </button>
-                                </div>
-                                <div className="profile-stats">
-                                    <StatPill icon={personIcon} value={0} label="Following" />
-                                    <StatPill icon={personIcon} value={0} label="Followers" />
-                                </div>
-                            </div>
-                            <div className="profile-divider"></div>
-                            <div className="profile-bio-row">
-                                <p className="profile-bio">{bio}</p>
-                                <div className="profile-extra-stats">
-                                    <StatPill
-                                        icon={
-                                            <Icon className="stat-icon" paths={['M7 4v16', 'M17 4v16']}>
-                                                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                                            </Icon>
-                                        }
-                                        value={recipes.length}
-                                        label="Posts"
-                                    />
-                                    <StatPill icon={<Icon className="stat-icon" paths={['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z']} />} value={likedCount} label="Liked" />
-                                    <StatPill icon={<Icon className="stat-icon" paths={['M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z']} />} value={savedCount} label="Saved" />
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    <section className="recipes-section" id="my-recipes">
-                        <div className="section-heading">
-                            <h2>My Recipes</h2>
-                            <button type="button" className="main-button" onClick={openRecipeModal}>+ Add Recipe</button>
-                        </div>
-                        <div className="recipe-grid">
-                            {privacy === 'private' ? (
-                                <p className="no-recipes-message">This profile is private.</p>
-                            ) : filteredRecipes.length === 0 ? (
-                                searchTerm ? <p className="no-recipes-message">No recipes found.</p> : null
-                            ) : (
-                                filteredRecipes.map(recipe => (
-                                    <article className="recipe-card" key={recipe.id} id={recipe.liked ? 'liked-recipes' : undefined}>
-                                        <div className="recipe-card-image-container">
-                                            {recipe.image ? (
-                                                <img src={recipe.image} alt={recipe.name} className="added-recipe-image" />
-                                            ) : (
-                                                <div className="recipe-image-placeholder">No image uploaded</div>
-                                            )}
-                                        </div>
-                                        <div className="added-recipe-details">
-                                            <div className="recipe-title-row">
-                                                <h3>{recipe.name}</h3>
-                                                <div className="recipe-action-icons">
-                                                    <button type="button" title="Like recipe"
-                                                        className={`recipe-icon-button ${recipe.liked ? 'liked' : ''}`}
-                                                        onClick={() => toggleRecipe(recipe.id, 'liked')}>
-                                                        <Icon paths={['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z']} fill={recipe.liked ? 'currentColor' : 'none'} />
-                                                    </button>
-                                                    <button type="button" title="Share recipe" className="recipe-icon-button"
-                                                        onClick={() => shareRecipe(recipe)}>
-                                                        <Icon paths={['M12 16V3', 'm7 8 5-5 5 5', 'M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6']} />
-                                                    </button>
-                                                    <button type="button" title="Save recipe"
-                                                        className={`recipe-icon-button ${recipe.saved ? 'saved' : ''}`}
-                                                        onClick={() => toggleRecipe(recipe.id, 'saved')}>
-                                                        <Icon paths={['M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z']} fill={recipe.saved ? 'currentColor' : 'none'} />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div className="recipe-card-rating">
-                                                <span className="recipe-card-stars">
-                                                    {'★'.repeat(recipe.rating)}
-                                                    {'☆'.repeat(5 - recipe.rating)}
-                                                </span>
-                                                <span>{recipe.rating}/5</span>
-                                            </div>
-                                            <div className="recipe-card-info">
-                                                {recipe.time && (
-                                                    <div className="recipe-info-pill">
-                                                        <Icon paths={['M12 7v5l3 2']}><circle cx="12" cy="12" r="9"></circle></Icon>
-                                                        <span>{recipe.time} minutes</span>
-                                                    </div>
-                                                )}
-                                                {recipe.price !== '' && (
-                                                    <div className="recipe-info-pill price-pill">
-                                                        <span className="recipe-euro-icon">€</span>
-                                                        <span>{Number(recipe.price).toFixed(2)}</span>
-                                                    </div>
-                                                )}
-                                                {recipe.tags.map((tag, index) => (
-                                                    <div className="recipe-info-pill tag-pill" key={index}>
-                                                        <Icon paths={['M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z']}>
-                                                            <circle cx="7.5" cy="7.5" r="1"></circle>
-                                                        </Icon>
-                                                        <span>{tag}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                            <p className="recipe-description">{recipe.description}</p>
-                                        </div>
-                                    </article>
-                                ))
-                            )}
-                        </div>
-                    </section>
-                </main>
+            <div className="profile-stats">
+              <p className="profile-stat">
+                <ListIcon />
+                {`${myRecipes.length} ${myRecipes.length === 1 ? 'recipe' : 'recipes'}`}
+              </p>
+              <Link to="/saved" className="profile-stat">
+                <BookmarkIcon filled />
+                {`${savedCount} saved`}
+              </Link>
             </div>
-            {editModal && (
-                <Modal title="Edit Profile" onClose={() => setEditModal(false)} onSubmit={saveProfile}>
-                    <label htmlFor="name-input">Name</label>
-                    <input id="name-input" type="text" value={edit.name} onChange={setEditField('name')} required />
-                    <label htmlFor="bio-input">Bio</label>
-                    <textarea id="bio-input" placeholder="Write something about yourself"
-                        value={edit.bio} onChange={setEditField('bio')} />
-                    <label htmlFor="privacy-input">Account Visibility</label>
-                    <select id="privacy-input" value={edit.privacy} onChange={setEditField('privacy')}>
-                        <option value="public">Public</option>
-                        <option value="private">Private</option>
-                    </select>
-                    <ModalButtons onCancel={() => setEditModal(false)} submitText="Save Changes" />
-                </Modal>
-            )}
-            {recipeModal && (
-                <Modal title="Add Recipe" className="add-recipe-modal" onClose={() => setRecipeModal(false)} onSubmit={addRecipe}>
-                    <label htmlFor="recipe-picture">Recipe Picture</label>
-                    <label htmlFor="recipe-picture" className="recipe-upload-area">
-                        {form.image ? (
-                            <img src={form.image} alt="Recipe preview" className="recipe-upload-preview" />
-                        ) : (
-                            <div className="recipe-upload-placeholder">
-                                <span className="recipe-upload-icon">+</span>
-                                <span>Upload a recipe picture</span>
-                            </div>
-                        )}
-                    </label>
-                    <input type="file" id="recipe-picture" className="recipe-picture-input" accept="image/*"
-                        onChange={uploadRecipePicture} />
-                    <label htmlFor="recipe-name">Recipe Name</label>
-                    <input id="recipe-name" type="text" placeholder="Enter recipe name"
-                        value={form.name} onChange={setField('name')} required />
-                    <label htmlFor="recipe-description">Recipe Description</label>
-                    <textarea id="recipe-description" placeholder="Describe your recipe..."
-                        value={form.description} onChange={setField('description')} required />
-                    <label>Recipe Rating</label>
-                    <div className="recipe-rating-input">
-                        {[1, 2, 3, 4, 5].map(star => (
-                            <button type="button" key={star} className={star <= form.rating ? 'star-selected' : ''}
-                                onClick={() => setForm({ ...form, rating: star })}>
-                                ★
-                            </button>
-                        ))}
-                    </div>
-                    <label htmlFor="recipe-time">Cooking Time</label>
-                    <input id="recipe-time" type="number" placeholder="Minutes..." min="1"
-                        value={form.time} onChange={setField('time')} />
-                    <label htmlFor="recipe-price">Price (€)</label>
-                    <div className="recipe-price-input">
-                        <input id="recipe-price" type="number" placeholder="Enter price" min="0" step="0.01"
-                            value={form.price} onChange={setField('price')} />
-                    </div>
-                    <label htmlFor="recipe-tags">Tags</label>
-                    <input id="recipe-tags" type="text" placeholder="e.g. Healthy"
-                        value={form.tags} onChange={setField('tags')} />
-                    <small className="recipe-tags-help">Separate each tag with a comma.</small>
-                    <ModalButtons onCancel={() => setRecipeModal(false)} submitText="Add Recipe" />
-                </Modal>
-            )}
+          </div>
+
+          <div className="profile-divider" />
+          {profile.bio ? (
+            <p className="profile-bio">{profile.bio}</p>
+          ) : (
+            <p className="profile-bio profile-bio-empty">No bio yet. Click Edit profile to add one.</p>
+          )}
         </div>
-    )
+      </div>
+
+      <section className="profile-recipes" aria-labelledby="my-recipes-title">
+        <div className="profile-recipes-heading">
+          <h2 id="my-recipes-title">My recipes</h2>
+          <Link to="/recipes/new" className="button">
+            + Add a recipe
+          </Link>
+        </div>
+
+        {recipesFailed && (
+          <p className="profile-status profile-error" role="alert">
+            Your recipes couldn't be loaded. Refresh the page to try again.
+          </p>
+        )}
+
+        {!recipesFailed && myRecipes.length === 0 && (
+          <p className="profile-status">
+            You haven't added any recipes yet. Recipes you create while signed in show up here.
+          </p>
+        )}
+
+        {myRecipes.length > 0 && (
+          // recipe-list is the same list style as the home page (HomePage.css)
+          <ul className="recipe-list">
+            {myRecipes.map((recipe) => (
+              <li key={recipe.id}>
+                <RecipeCard recipe={recipe} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {editing && (
+        <EditProfileDialog
+          userId={userId}
+          profile={profile}
+          onClose={() => setEditing(false)}
+          onSaved={(newProfile) => {
+            setProfile(newProfile);
+            setEditing(false);
+          }}
+        />
+      )}
+    </section>
+  );
 }
-export default ProfilePage
+
+// The "Edit profile" box that opens over the page.
+// Clicking outside it, Cancel, or the Escape key closes it without saving.
+function EditProfileDialog({ userId, profile, onClose, onSaved }) {
+  const [name, setName] = useState(profile.display_name ?? '');
+  const [bio, setBio] = useState(profile.bio ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  async function handleSubmit(event) {
+    event.preventDefault(); // stop the browser reloading the page
+    setSaving(true);
+    setError('');
+
+    const result = await updateProfile(userId, { name, bio });
+
+    setSaving(false);
+    if (result.error) {
+      setError(result.error);
+    } else {
+      onSaved({ display_name: name.trim() || null, bio: bio.trim() || null });
+    }
+  }
+
+  return (
+    <div className="profile-dialog-backdrop" onClick={onClose}>
+      <div
+        className="profile-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-profile-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h2 id="edit-profile-title">Edit profile</h2>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="profile-name">Name</label>
+          <input
+            id="profile-name"
+            className="input"
+            value={name}
+            maxLength={MAX_NAME_LENGTH}
+            onChange={(event) => setName(event.target.value)}
+            autoFocus
+          />
+
+          <label htmlFor="profile-bio">Bio</label>
+          <textarea
+            id="profile-bio"
+            rows="4"
+            placeholder="A line about you and what you like to cook"
+            value={bio}
+            onChange={(event) => setBio(event.target.value)}
+          />
+
+          {error && (
+            <p className="profile-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <div className="profile-dialog-buttons">
+            <button type="button" className="profile-cancel" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="button" disabled={saving}>
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

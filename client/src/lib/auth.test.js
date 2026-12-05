@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { signIn, signUp, signOut } from './auth.js';
+import { signIn, signUp, signOut, getAccessToken } from './auth.js';
 import { supabase } from './supabase.js';
 
 // A pretend Supabase, so these tests never create real accounts.
@@ -10,6 +10,7 @@ vi.mock('./supabase.js', () => ({
       signInWithPassword: vi.fn(),
       signUp: vi.fn(),
       signOut: vi.fn(),
+      getSession: vi.fn(),
     },
   },
 }));
@@ -139,5 +140,19 @@ describe('signOut', () => {
 
     expect(supabase.auth.signOut).toHaveBeenCalled();
     expect(result).toEqual({ error: null });
+  });
+});
+
+describe('getAccessToken', () => {
+  test("gives back the signed-in person's token, so the server knows who they are", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session }, error: null });
+
+    expect(await getAccessToken()).toBe('token');
+  });
+
+  test('gives back null when nobody is signed in', async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+
+    expect(await getAccessToken()).toBeNull();
   });
 });

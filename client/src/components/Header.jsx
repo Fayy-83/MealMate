@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useUser } from '../lib/useUser.js';
 import { signOut } from '../lib/auth.js';
-import { BookmarkIcon, HomeIcon, ListIcon, PlusIcon, SearchIcon } from './Icons.jsx';
+import { BookmarkIcon, HomeIcon, ListIcon, PlusIcon, SearchIcon, UserIcon } from './Icons.jsx';
 
 // The bar along the top of every page and the sidebar down the left.
 // - The top bar has the MM logo, a search box, and Sign in or Sign out
 // - Searching goes to the home page with the search in the address, e.g. /?search=pasta,
 //   and the home page picks it up from there
 // - The sidebar links to each page. NavLink marks the page you're on as "active".
-//   Saved only shows when someone is signed in
+//   Saved and Profile only show when someone is signed in
 export default function Header() {
   const user = useUser();
   const navigate = useNavigate();
@@ -78,6 +78,12 @@ export default function Header() {
           <PlusIcon />
           Create
         </NavLink>
+        {user && (
+          <NavLink to="/profile" className="side-item" title="Your profile">
+            <UserIcon />
+            Profile
+          </NavLink>
+        )}
       </nav>
     </>
   );

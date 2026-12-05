@@ -2,10 +2,15 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CreateRecipePage from './CreateRecipePage.jsx';
+import { getAccessToken } from '../lib/auth.js';
+
+// A pretend version of our sign-in code. Nobody is signed in unless a test says so.
+vi.mock('../lib/auth.js', () => ({ getAccessToken: vi.fn() }));
 
 // A pretend server, so tests never talk to the real one (or Supabase).
 // The page will ask for the ingredient list when it opens.
 beforeEach(() => {
+  getAccessToken.mockResolvedValue(null);
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({
@@ -320,4 +325,43 @@ test('sends the photo link when one is given', async () => {
   const recipeCall = fetch.mock.calls.find(([url]) => url === '/api/recipes');
   const [, options] = recipeCall;
   expect(JSON.parse(options.body).image_url).toBe('https://images.example.com/toast.jpg');
+});
+
+test("sends the signed-in person's token, so the recipe is linked to them", async () => {
+  getAccessToken.mockResolvedValue('token-123');
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes') {
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({
+          id: 10,
+          title: 'Toast',
+          totalPrice: 0.4,
+          pricePerServing: 0.4,
+          perServing: { calories: 150, protein: 5, carbs: 28, fat: 2 },
+        }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+
+  const user = userEvent.setup();
+  render(<CreateRecipePage />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.type(screen.getByLabelText('Title'), 'Toast');
+  await user.type(screen.getByLabelText('Instructions'), 'Toast the bread.');
+  await user.type(screen.getByLabelText('Servings'), '1');
+  await user.click(screen.getByRole('button', { name: 'Create recipe' }));
+
+  const [, options] = fetch.mock.calls.find(([url]) => url === '/api/recipes');
+  expect(options.headers.Authorization).toBe('Bearer token-123');
 });

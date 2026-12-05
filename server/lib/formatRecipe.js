@@ -24,6 +24,7 @@ export function formatRecipe(row) {
     servings: row.servings,
     cook_time_minutes: row.cook_time_minutes,
     image_url: row.image_url ?? null,
+    author_id: row.author_id ?? null,
     ingredients: ingredients.map((item) => ({ id: item.id, name: item.name, quantity_g: item.quantity_g })),
     ...totals,
   };
