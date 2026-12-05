@@ -4,26 +4,52 @@ import { getAccessToken } from '../lib/auth.js';
 
 // The create-recipe page. The creator fills in the recipe here, and the
 // server works out its price and macros.
-export default function CreateRecipePage() {
+// It's also the form for editing a recipe (see EditRecipePage.jsx): give it
+// recipeToEdit and it opens with that recipe filled in, saves the changes
+// instead of creating a new recipe, then calls onSaved with the saved recipe.
+export default function CreateRecipePage({ recipeToEdit = null, onSaved } = {}) {
+  const editing = recipeToEdit !== null;
+
   // The ingredients the creator can choose from (from the server)
   const [ingredients, setIngredients] = useState([]);
 
   // What's typed in the recipe's boxes
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    instructions: '',
-    servings: '',
-    cook_time_minutes: '',
-    image_url: '',
-  });
+  const [form, setForm] = useState(() =>
+    editing
+      ? {
+          title: recipeToEdit.title,
+          description: recipeToEdit.description ?? '',
+          instructions: recipeToEdit.instructions,
+          servings: String(recipeToEdit.servings),
+          cook_time_minutes: recipeToEdit.cook_time_minutes
+            ? String(recipeToEdit.cook_time_minutes)
+            : '',
+          image_url: recipeToEdit.image_url ?? '',
+        }
+      : {
+          title: '',
+          description: '',
+          instructions: '',
+          servings: '',
+          cook_time_minutes: '',
+          image_url: '',
+        }
+  );
 
   // What's currently picked in the dropdown and typed in the Quantity box
   const [chosenId, setChosenId] = useState('');
   const [quantity, setQuantity] = useState('');
 
-  // The ingredients added to this recipe so far
-  const [recipeIngredients, setRecipeIngredients] = useState([]);
+  // The ingredients added to this recipe so far (when editing, the recipe's own)
+  const [recipeIngredients, setRecipeIngredients] = useState(() =>
+    editing
+      ? recipeToEdit.ingredients.map((item) => ({
+          ingredient_id: item.id,
+          name: item.name,
+          quantity_g: item.quantity_g,
+        }))
+      : []
+  );
 
   // The recipe the server sends back after it's created (with its totals)
   const [createdRecipe, setCreatedRecipe] = useState(null);
@@ -52,6 +78,11 @@ export default function CreateRecipePage() {
     // Clear the boxes, ready for the next ingredient
     setChosenId('');
     setQuantity('');
+  }
+
+  // Take an ingredient back out of the recipe's list
+  function removeIngredient(position) {
+    setRecipeIngredients(recipeIngredients.filter((item, index) => index !== position));
   }
 
   // Send the recipe to the server, which saves it and works out its totals
@@ -84,8 +115,9 @@ export default function CreateRecipePage() {
       const token = await getAccessToken();
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      res = await fetch('/api/recipes', {
-        method: 'POST',
+      // Creating sends a new recipe (POST); editing saves over the old one (PUT)
+      res = await fetch(editing ? `/api/recipes/${recipeToEdit.id}` : '/api/recipes', {
+        method: editing ? 'PUT' : 'POST',
         headers,
         body: JSON.stringify(recipe),
       });
@@ -103,6 +135,13 @@ export default function CreateRecipePage() {
       return;
     }
 
+    // Not signed in, not the recipe's author, or the recipe is gone: show the server's reason
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      setErrors([data.error]);
+      setCreatedRecipe(null);
+      return;
+    }
+
      // Any other failure (e.g. 500, a database problem): show a friendly message
     if (!res.ok) {
       setErrors(['Something went wrong saving your recipe. Please try again.']);
@@ -111,15 +150,21 @@ export default function CreateRecipePage() {
     }
 
     setErrors([]);
+    if (editing) {
+      onSaved?.(data);
+      return;
+    }
     setCreatedRecipe(data);
   }
 
    return (
     <section className="create">
       <div className="create-intro">
-        <h2 className="create-title">Create a recipe</h2>
+        <h2 className="create-title">{editing ? 'Edit recipe' : 'Create a recipe'}</h2>
         <p className="create-subtitle">
-          Add your ingredients and we'll work out the price and nutrition.
+          {editing
+            ? "Change anything you like and we'll work out the price and nutrition again."
+            : "Add your ingredients and we'll work out the price and nutrition."}
         </p>
       </div>
 
@@ -222,15 +267,24 @@ export default function CreateRecipePage() {
         </div>
 
         <ul className="create-ingredient-list" aria-label="Ingredients in this recipe">
-          {recipeIngredients.map((item) => (
-            <li key={item.ingredient_id}>
+          {recipeIngredients.map((item, index) => (
+            <li key={`${item.ingredient_id}-${index}`}>
               {item.name}: {item.quantity_g} g
+              <button
+                type="button"
+                className="create-remove"
+                aria-label={`Remove ${item.name}`}
+                title="Remove"
+                onClick={() => removeIngredient(index)}
+              >
+                ×
+              </button>
             </li>
           ))}
         </ul>
 
         <button className="button create-submit" type="submit">
-          Create recipe
+          {editing ? 'Save changes' : 'Create recipe'}
         </button>
       </form>
 

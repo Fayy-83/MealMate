@@ -49,16 +49,32 @@
   text-transform: uppercase;
 }
 
+/* The boxes, rounded and peach like the home page's search boxes */
 .create-field input,
 .create-field textarea,
 .create-field select {
   width: 100%;
   box-sizing: border-box;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--peach);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 
 .create-field textarea {
   min-height: 6rem;
+  border-radius: 16px;
   resize: vertical;
+}
+
+.create-field input:focus,
+.create-field textarea:focus,
+.create-field select:focus {
+  border-color: var(--pink-line);
+  outline: 2px solid var(--pink-line);
+  outline-offset: 1px;
 }
 
 /* Ingredient dropdown, grams box and Add button on one row */
@@ -82,7 +98,10 @@
 }
 
 .create-ingredient-list li {
-  padding: 0.4rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.45rem 0.4rem 0.9rem;
   font-size: 0.95rem;
   background: var(--peach);
   border: 1px solid var(--pink-line);
@@ -112,4 +131,25 @@
   .create-ingredient-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* The × that takes an ingredient back out of the list */
+.create-remove {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  font: inherit;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.create-remove:hover {
+  color: var(--error);
+  background: #fbebeb;
 }

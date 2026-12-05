@@ -1,0 +1,67 @@
+/* "Edit recipe" and "Delete recipe" on a recipe's page, for the person who added it */
+
+.owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.owner-button {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.owner-button:hover {
+  border-color: var(--pink-line);
+}
+
+/* "Delete this recipe for good?" with the buttons beside it */
+.owner-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  background: #fbebeb;
+  border: 1px solid #f1c4c4;
+  border-radius: 999px;
+}
+
+.owner-confirm p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.owner-delete {
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--error);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.owner-delete:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.owner-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--error);
+}
