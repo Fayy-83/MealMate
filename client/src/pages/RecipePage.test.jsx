@@ -1,5 +1,6 @@
 import { test, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import RecipePage from './RecipePage.jsx';
 
@@ -96,4 +97,27 @@ test('shows the Save button for this recipe', async () => {
   showRecipePage('/recipes/1');
 
   expect(await screen.findByText('Save button for recipe 1')).toBeInTheDocument();
+});
+
+test('changes the ingredient amounts and total cost when the servings are changed', async () => {
+  serverReplies(200, recipe);
+  const user = userEvent.setup();
+  showRecipePage('/recipes/1');
+  await screen.findByText('300 g');
+
+  await user.click(screen.getByRole('button', { name: 'More servings' }));
+
+  expect(screen.getByText('3 servings')).toBeInTheDocument();
+  expect(screen.getByText('450 g')).toBeInTheDocument();
+  expect(screen.getByText('225 g')).toBeInTheDocument();
+  expect(screen.getByText('€7.02 for 3 servings')).toBeInTheDocument();
+  // Calories and protein are per serving, so they stay the same
+  expect(screen.getByText('586 kcal')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Fewer servings' }));
+  await user.click(screen.getByRole('button', { name: 'Fewer servings' }));
+
+  expect(screen.getByText('150 g')).toBeInTheDocument();
+  expect(screen.getByText('€2.34 for 1 serving')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
 });
