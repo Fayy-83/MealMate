@@ -1,8 +1,21 @@
-import { test, expect, vi, afterEach } from 'vitest';
+import { test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import RecipePage from './RecipePage.jsx';
+import { useUser } from '../lib/useUser.js';
+
+// Who is signed in: nobody, unless a test says otherwise
+vi.mock('../lib/useUser.js', () => ({ useUser: vi.fn() }));
+beforeEach(() => {
+  useUser.mockReturnValue(null);
+});
+
+// The edit and delete buttons have their own tests (RecipeOwnerActions.test.jsx),
+// so here they're a stand-in that says which recipe they were given
+vi.mock('../components/RecipeOwnerActions.jsx', () => ({
+  default: ({ recipeId }) => <p>Edit and delete buttons for recipe {recipeId}</p>,
+}));
 
 // The Save button has its own tests (SaveButton.test.jsx), so here it's a
 // stand-in that just says which recipe it was given
@@ -120,4 +133,21 @@ test('changes the ingredient amounts and total cost when the servings are change
   expect(screen.getByText('150 g')).toBeInTheDocument();
   expect(screen.getByText('€2.34 for 1 serving')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
+});
+
+test('shows the edit and delete buttons to the person who added the recipe', async () => {
+  useUser.mockReturnValue({ id: 'user-1' });
+  serverReplies(200, { ...recipe, author_id: 'user-1' });
+  showRecipePage('/recipes/1');
+
+  expect(await screen.findByText('Edit and delete buttons for recipe 1')).toBeInTheDocument();
+});
+
+test('hides the edit and delete buttons from everyone else', async () => {
+  useUser.mockReturnValue({ id: 'someone-else' });
+  serverReplies(200, { ...recipe, author_id: 'user-1' });
+  showRecipePage('/recipes/1');
+
+  await screen.findByText('300 g');
+  expect(screen.queryByText(/Edit and delete buttons/)).not.toBeInTheDocument();
 });

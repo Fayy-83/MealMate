@@ -365,3 +365,93 @@ test("sends the signed-in person's token, so the recipe is linked to them", asyn
   const [, options] = fetch.mock.calls.find(([url]) => url === '/api/recipes');
   expect(options.headers.Authorization).toBe('Bearer token-123');
 });
+
+// A recipe to edit, in the shape GET /api/recipes/:id sends back
+const toastRecipe = {
+  id: 9,
+  title: 'Toast',
+  description: 'Quick.',
+  instructions: 'Toast the bread.',
+  servings: 1,
+  cook_time_minutes: 5,
+  image_url: null,
+  ingredients: [{ id: 1, name: 'Oats', quantity_g: 60 }],
+};
+
+test('opens with the recipe filled in when editing', async () => {
+  render(<CreateRecipePage recipeToEdit={toastRecipe} onSaved={vi.fn()} />);
+
+  expect(screen.getByRole('heading', { name: 'Edit recipe' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Title')).toHaveValue('Toast');
+  expect(screen.getByLabelText('Servings')).toHaveValue(1);
+  expect(screen.getByText('Oats: 60 g')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+  await screen.findByRole('option', { name: 'Oats' }); // let the ingredient list finish loading
+});
+
+test('saves the changes with PUT and hands back the saved recipe', async () => {
+  getAccessToken.mockResolvedValue('token-123');
+  const saved = { ...toastRecipe, title: 'Cinnamon toast' };
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes/9') return { ok: true, status: 200, json: async () => saved };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, name: 'Oats' },
+        { id: 2, name: 'Milk' },
+      ],
+    };
+  });
+  const onSaved = vi.fn();
+  const user = userEvent.setup();
+  render(<CreateRecipePage recipeToEdit={toastRecipe} onSaved={onSaved} />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.clear(screen.getByLabelText('Title'));
+  await user.type(screen.getByLabelText('Title'), 'Cinnamon toast');
+  await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+  const [, options] = fetch.mock.calls.find(([url]) => url === '/api/recipes/9');
+  expect(options.method).toBe('PUT');
+  expect(options.headers.Authorization).toBe('Bearer token-123');
+  expect(JSON.parse(options.body)).toMatchObject({
+    title: 'Cinnamon toast',
+    servings: 1,
+    cook_time_minutes: 5,
+    ingredients: [{ ingredient_id: 1, quantity_g: 60 }],
+  });
+  expect(onSaved).toHaveBeenCalledWith(saved);
+});
+
+test("shows the server's reason when it won't save the changes", async () => {
+  fetch.mockImplementation(async (url) => {
+    if (url === '/api/recipes/9') {
+      return {
+        ok: false,
+        status: 403,
+        json: async () => ({ error: 'You can only change recipes you added.' }),
+      };
+    }
+    return { ok: true, status: 200, json: async () => [{ id: 1, name: 'Oats' }] };
+  });
+  const onSaved = vi.fn();
+  const user = userEvent.setup();
+  render(<CreateRecipePage recipeToEdit={toastRecipe} onSaved={onSaved} />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('You can only change recipes you added.');
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+test('takes an ingredient back out of the recipe', async () => {
+  const user = userEvent.setup();
+  render(<CreateRecipePage recipeToEdit={toastRecipe} onSaved={vi.fn()} />);
+  await screen.findByRole('option', { name: 'Oats' });
+
+  await user.click(screen.getByRole('button', { name: 'Remove Oats' }));
+
+  expect(screen.queryByText('Oats: 60 g')).not.toBeInTheDocument();
+});
