@@ -84,12 +84,13 @@ test('the sidebar links to each page, with no gap for Saved when signed out', ()
   expect(within(sidebar).getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/recipes/new');
 });
 
-test('the sidebar links to Saved and Profile when someone is signed in', () => {
+test('the sidebar links to Saved, Plan and Profile when someone is signed in', () => {
   useUser.mockReturnValue({ id: 'user-1', email: 'aoife@example.com' });
   renderHeader();
 
   const sidebar = screen.getByRole('navigation', { name: 'Main' });
   const links = within(sidebar).getAllByRole('link');
-  expect(links.map((link) => link.textContent)).toEqual(['Home', 'Saved', 'List', 'Create', 'Profile']);
+  expect(links.map((link) => link.textContent)).toEqual(['Home', 'Saved', 'Plan', 'List', 'Create', 'Profile']);
   expect(within(sidebar).getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile');
+  expect(within(sidebar).getByRole('link', { name: 'Plan' })).toHaveAttribute('href', '/planner');
 });
