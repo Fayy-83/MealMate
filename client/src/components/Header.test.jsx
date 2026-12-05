@@ -1,7 +1,7 @@
 import { test, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
 import { useUser } from '../lib/useUser.js';
 import { signOut } from '../lib/auth.js';
@@ -11,13 +11,19 @@ import { signOut } from '../lib/auth.js';
 vi.mock('../lib/useUser.js', () => ({ useUser: vi.fn() }));
 vi.mock('../lib/auth.js', () => ({ signOut: vi.fn() }));
 
+// A stand-in home page that also shows any search in its address, e.g. ?search=pasta
+function StandInHomePage() {
+  const { search } = useLocation();
+  return <p>Home page{search && ` (${search})`}</p>;
+}
+
 // Shows the header on the create recipe page, with a stand-in home page
 function renderHeader() {
   render(
     <MemoryRouter initialEntries={['/recipes/new']}>
       <Header />
       <Routes>
-        <Route path="/" element={<p>Home page</p>} />
+        <Route path="/" element={<StandInHomePage />} />
         <Route path="/recipes/new" element={<p>Create recipe page</p>} />
       </Routes>
     </MemoryRouter>
@@ -55,4 +61,25 @@ test('shows Sign out when someone is signed in, and signs them out', async () =>
 
   expect(signOut).toHaveBeenCalled();
   expect(await screen.findByText('Home page')).toBeInTheDocument();
+});
+
+test('searching from the header goes to the home page with that search', async () => {
+  useUser.mockReturnValue(null);
+  const user = userEvent.setup();
+  renderHeader();
+
+  await user.type(screen.getByRole('searchbox', { name: 'Search recipes' }), 'pasta{Enter}');
+
+  expect(await screen.findByText('Home page (?search=pasta)')).toBeInTheDocument();
+});
+
+test('the sidebar links to each page, with no gap for Saved when signed out', () => {
+  useUser.mockReturnValue(null);
+  renderHeader();
+
+  const sidebar = screen.getByRole('navigation', { name: 'Main' });
+  const links = within(sidebar).getAllByRole('link');
+  expect(links.map((link) => link.textContent)).toEqual(['Home', 'List', 'Create']);
+  expect(within(sidebar).getByRole('link', { name: 'List' })).toHaveAttribute('href', '/shopping-list');
+  expect(within(sidebar).getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/recipes/new');
 });

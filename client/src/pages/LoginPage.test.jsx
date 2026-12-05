@@ -88,3 +88,10 @@ test('asks the person to check their email when Supabase wants them to confirm i
   expect(await screen.findByRole('status')).toHaveTextContent(/check your email/i);
   expect(screen.queryByText('Home page')).not.toBeInTheDocument();
 });
+
+test('only offers email and password sign-in, since Google and password resets are not set up', () => {
+  renderLoginPage();
+
+  expect(screen.queryByRole('button', { name: /google/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /forgot password/i })).not.toBeInTheDocument();
+});
