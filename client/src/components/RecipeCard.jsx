@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import RecipeImage from './RecipeImage.jsx';
-import { ClockIcon } from './Icons.jsx';
+import { ClockIcon, BookmarkIcon, ServesIcon} from './Icons.jsx';
 import './RecipeCard.css';
 
 // One recipe in the home page list, following the team's home page wireframe:
@@ -10,34 +10,51 @@ import './RecipeCard.css';
 export default function RecipeCard({ recipe }) {
   return (
     <article className="recipe-card">
-      <RecipeImage recipe={recipe} className="recipe-card-image" />
+	  <div className="image-box">
+		<RecipeImage recipe={recipe} className="recipe-card-image" />
+		<div className="listbox">
+			<div className="ingredients">Ingredient list</div>
+			<ul className="ingredient-list">
+              {recipe.ingredients.map((item) => (
+                <li key={item.name} className="ingredient">
+                  <span className="ingredient-name">{item.name}</span>
+                  <span className="ingredient-amount">{item.quantity_g} g</span>
+                </li>
+              ))}
+            </ul>
+		</div>
+	  </div>
 
       <div className="recipe-card-body">
+	  <div className="top">
+		<div className="titlereview">
         <h3 className="recipe-card-title">
           <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
         </h3>
+		reviews!
+		</div>
+		<div className="icons">
+			<BookmarkIcon />
+			<BookmarkIcon />
+			<BookmarkIcon />
+		</div>
+		</div>
+		<div className="tagbox">
+            {recipe.cook_time_minutes && (
+              <li className="tag">
+                <ClockIcon />
+                {recipe.cook_time_minutes} minutes
+              </li>
+            )}
+            <li className="tag">
+              <span className="chip-price-amount">€{recipe.pricePerServing.toFixed(2)}</span>
+            </li>
+			<li className="tag"><ServesIcon />Serves {recipe.servings}</li>
+			<li className="tag">Delicious</li>
+          </div>
 
         {recipe.description && <p className="recipe-card-description">{recipe.description}</p>}
 
-        <div className="recipe-card-details">
-          <ul className="chips" aria-label="Recipe details">
-            {recipe.cook_time_minutes && (
-              <li className="chip">
-                <ClockIcon />
-                {recipe.cook_time_minutes} min
-              </li>
-            )}
-            <li className="chip chip-price">
-              <span className="chip-price-amount">€{recipe.pricePerServing.toFixed(2)}</span> per
-              serving
-            </li>
-          </ul>
-
-          <ul className="recipe-card-macros" aria-label="Per serving">
-            <li>{recipe.perServing.calories} kcal</li>
-            <li>{recipe.perServing.protein} g protein</li>
-          </ul>
-        </div>
       </div>
     </article>
   );
