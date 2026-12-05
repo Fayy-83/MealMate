@@ -38,33 +38,37 @@ a {
   outline-offset: 2px;
 }
 
-/* The header at the top of every page, and the page width */
+/* The bar along the top of every page: logo, search box, and Sign in / Sign out.
+   It stays at the top when the page scrolls. */
 .site-header {
-	background-color: rgb(240, 240, 240);
-	color: linear-gradient(to right, rgb(225, 118, 78), rgb(232, 150, 83), rgb(217, 103, 119), rgb(207, 82, 131), rgb(133, 86, 193));
-    width:100%;
-	height: 69px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.2));
-	position: absolute;
-	z-index: 10;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 69px;
+  padding-right: 1rem;
+  background-color: rgb(240, 240, 240);
+  filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.2));
 }
-.logo{
-	height: 69px;
-	width: 69px;
-	border-style: solid;
-	border-width: 2px;
-	border-color: #d3d3d3;
-	border-left-style: none;
-	border-top-style: none;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	font-size: 30px;
+
+/* The MM logo, in the square above the sidebar */
+.site-header .logo {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 69px;
+  height: 69px;
+  margin: 0;
+  font-size: 30px;
+  border-right: 2px solid #d3d3d3;
+  border-bottom: 2px solid #d3d3d3;
 }
-/* The MealMate name in the gradient, like on the login page design */
+
+/* The logo letters in the MealMate gradient, like on the login page design */
 .site-header .logo a {
   text-decoration: none;
   color: transparent;
@@ -72,85 +76,120 @@ a {
   -webkit-background-clip: text;
   background-clip: text;
 }
-.search{	
-	width: 709px;
-	height: 30px;
-	display: flex;
-	align-items: center;
-	border-radius: 30px;
-	background-color: #d3d3d3;
-	padding: 14px;
-}
-.site-header nav {
+
+/* The search box in the middle of the top bar. Searching goes to the home page. */
+.header-search {
+  flex: 0 1 709px;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
+  gap: 0.6rem;
+  height: 50px;
+  padding: 0 1.2rem;
+  color: #555;
+  background-color: #d3d3d3;
+  border-radius: 30px;
 }
 
-.site-header nav a {
-  padding: 0.25rem 0;
-  font-weight: 500;
+.header-search:focus-within {
+  outline: 2px solid var(--pink-line);
+}
+
+.header-search svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.header-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: inherit;
   color: var(--ink);
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
+  background: transparent;
+  border: none;
+  outline: none;
 }
 
-.site-header nav a:hover {
-  color: var(--link);
+.header-search input::placeholder {
+  color: #5f5f5f;
 }
 
-/* NavLink adds the "active" class to the link for the page you're on */
-.site-header nav a.active {
-  border-bottom-color: var(--pink);
+.header-account {
+  flex: none;
 }
 
 /* The Sign in link and the Sign out button, shaped like a pill */
-.site-header nav .nav-button {
+.site-header .nav-button {
+  display: inline-block;
   padding: 0.45rem 1.1rem;
   font: inherit;
   font-weight: 500;
   color: var(--ink);
+  text-decoration: none;
   background: var(--cream);
   border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
 }
 
-.site-header nav .nav-button:hover {
+.site-header .nav-button:hover {
   color: var(--link);
 }
 
-.site-header nav .nav-button.active {
+.site-header .nav-button.active {
   border-color: var(--pink-line);
 }
-.sidebar{
-    background-color: rgb(240, 240, 240);
-    position: fixed;
-    left: 0;
-    width: 69px;
-    height: 100%;
-	border: 3px grey;
-	filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.2));
-	z-index: 10;
-	
+
+/* The sidebar of page links down the left of every page, under the logo */
+.sidebar {
+  position: fixed;
+  top: 69px;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  width: 69px;
+  background-color: rgb(240, 240, 240);
+  filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.2));
 }
-.side-item{
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 69px;
-	border-style: solid;
-	border-width: 2px;
-	border-color: #d3d3d3;
-	border-left-style: none;
-	border-right-style: none;
-	border-top-style: none;
+
+.side-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  height: 69px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid #d3d3d3;
 }
+
+.side-item svg {
+  width: 22px;
+  height: 22px;
+}
+
+.side-item:hover {
+  color: var(--link);
+}
+
+/* NavLink adds "active" to the link for the page you're on */
+.side-item.active {
+  color: var(--pink);
+  background-color: var(--peach);
+  box-shadow: inset 3px 0 0 var(--pink);
+}
+
+/* The page itself. The extra space on the left keeps it clear of the sidebar,
+   so the sidebar never covers anything, even in a narrow window. */
 main {
   max-width: 72rem;
   margin: 0 auto;
-  padding: 0 1.5rem 4rem;
+  padding: 0 1.5rem 4rem calc(69px + 1.5rem);
 }
 
 /* The gradient pill button */
@@ -236,8 +275,4 @@ main {
 .recipe-image-empty svg {
   width: 3.5rem;
   height: 3.5rem;
-}
-.stickyt{
-    position: sticky;
-    top:0;
 }

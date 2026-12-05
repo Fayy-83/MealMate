@@ -20,7 +20,8 @@
 }
 
   .login-page {
-    min-height: 100vh;
+    /* Fill the window below the top bar, without making the page scroll */
+    min-height: calc(100vh - 69px - 4rem);
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
     gap: clamp(36px, 7vw, 110px);
@@ -209,15 +210,6 @@
     color: #9a7b8c;
   }
   
-  .forgot-button {
-    align-self: flex-end;
-    margin: -4px 0 18px;
-    padding: 0;
-    border: 0;
-    color: #e63f91;
-    background: transparent;
-    font-size: 12px;
-  }
   
   .sign-in-button {
     min-height: 48px;
@@ -230,41 +222,9 @@
     font-weight: 700;
   }
   
-  .or-row {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin: 24px 0;
-    color: #9d8293;
-    font-size: 12px;
-  }
   
-  .or-row span {
-    flex: 1;
-    height: 1px;
-    background: #efd9cb;
-  }
   
-  .google-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 11px;
-    width: 100%;
-    min-height: 48px;
-    border: 1px solid #efd6c3;
-    border-radius: 28px;
-    color: #4d3448;
-    background: #fffdfa;
-    font-size: 13px;
-    font-weight: 600;
-  }
   
-  .google-g {
-    color: #4285f4;
-    font-size: 18px;
-    font-weight: 800;
-  }
   
   .login-page .form-message {
     margin: 0 0 18px;

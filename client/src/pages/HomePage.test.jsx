@@ -1,7 +1,7 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Link } from 'react-router-dom';
 import HomePage from './HomePage.jsx';
 
 // Two recipes, in the same shape the real GET /api/recipes sends back
@@ -180,4 +180,31 @@ test('still shows the recipes if the ingredient list cannot be loaded', async ()
 
   expect(await screen.findByText('Chicken stir-fry with rice')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('searches for what was typed in the header search box', async () => {
+  // The header sends people to the home page with their search in the address
+  render(
+    <MemoryRouter initialEntries={['/?search=pasta']}>
+      <HomePage />
+    </MemoryRouter>,
+  );
+
+  expect(fetch).toHaveBeenCalledWith('/api/recipes?search=pasta');
+  expect(screen.getByLabelText('Search recipes or ingredients')).toHaveValue('pasta');
+});
+
+test('searches again when the header is used while already on the home page', async () => {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter>
+      <Link to="/?search=rice">Header search for rice</Link>
+      <HomePage />
+    </MemoryRouter>,
+  );
+
+  await user.click(screen.getByRole('link', { name: 'Header search for rice' }));
+
+  expect(fetch).toHaveBeenLastCalledWith('/api/recipes?search=rice');
+  expect(screen.getByLabelText('Search recipes or ingredients')).toHaveValue('rice');
 });
