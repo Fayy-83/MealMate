@@ -4,6 +4,7 @@ import RecipeImage from '../components/RecipeImage.jsx';
 import SaveButton from '../components/SaveButton.jsx';
 import { ClockIcon, ServesIcon } from '../components/Icons.jsx';
 import './RecipePage.css';
+import { scaleAmount, scaleTotal, MIN_SERVINGS, MAX_SERVINGS } from '../lib/scaleServings.js';
 
 // One recipe's page, e.g. /recipes/1, following the team's recipe page wireframe:
 // photo at the top, then the name, time, cost, description, ingredients and method,
@@ -13,6 +14,8 @@ export default function RecipePage() {
 
   const [recipe, setRecipe] = useState(null);
   const [status, setStatus] = useState('loading'); // 'loading', 'ready', 'not-found' or 'error'
+  // How many servings to show the ingredients and cost for. Starts at the recipe's own number.
+  const [servings, setServings] = useState(null);
 
   // Ask the server for this recipe when the page opens
   useEffect(() => {
@@ -29,6 +32,7 @@ export default function RecipePage() {
         const data = await res.json();
         if (ignore) return;
         setRecipe(data);
+        setServings(data.servings);
         setStatus('ready');
       })
       .catch(() => {
@@ -104,12 +108,38 @@ export default function RecipePage() {
       <div className="recipe-layout">
         <div className="recipe-main">
           <section className="recipe-section">
-            <h3>Ingredients</h3>
+            <div className="recipe-section-heading">
+              <h3>Ingredients</h3>
+              {/* Change the servings, and the amounts and total cost change with them */}
+              <div className="servings" role="group" aria-label="Servings">
+                <button
+                  type="button"
+                  aria-label="Fewer servings"
+                  disabled={servings <= MIN_SERVINGS}
+                  onClick={() => setServings(servings - 1)}
+                >
+                  −
+                </button>
+                <span aria-live="polite">
+                  {servings} {servings === 1 ? 'serving' : 'servings'}
+                </span>
+                <button
+                  type="button"
+                  aria-label="More servings"
+                  disabled={servings >= MAX_SERVINGS}
+                  onClick={() => setServings(servings + 1)}
+                >
+                  +
+                </button>
+              </div>
+            </div>
             <ul className="ingredient-list">
               {recipe.ingredients.map((item) => (
                 <li key={item.name} className="ingredient">
                   <span className="ingredient-name">{item.name}</span>
-                  <span className="ingredient-amount">{item.quantity_g} g</span>
+                  <span className="ingredient-amount">
+                    {scaleAmount(item.quantity_g, recipe.servings, servings)} g
+                  </span>
                 </li>
               ))}
             </ul>
@@ -145,8 +175,8 @@ export default function RecipePage() {
               </div>
             </dl>
             <p className="recipe-total">
-              €{recipe.totalPrice.toFixed(2)} for {recipe.servings}{' '}
-              {recipe.servings === 1 ? 'serving' : 'servings'}
+              €{scaleTotal(recipe.totalPrice, recipe.servings, servings).toFixed(2)} for {servings}{' '}
+              {servings === 1 ? 'serving' : 'servings'}
             </p>
           </section>
         </aside>

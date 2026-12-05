@@ -208,3 +208,20 @@ test('searches again when the header is used while already on the home page', as
   expect(fetch).toHaveBeenLastCalledWith('/api/recipes?search=rice');
   expect(screen.getByLabelText('Search recipes or ingredients')).toHaveValue('rice');
 });
+
+test('sorts the recipes by what is picked in the Sort by menu', async () => {
+  const user = userEvent.setup();
+  showHomePage();
+  await screen.findByText('Chicken stir-fry with rice');
+
+  function titles() {
+    return screen.getAllByRole('heading', { level: 3 }).map((title) => title.textContent);
+  }
+  expect(titles()).toEqual(['Chicken stir-fry with rice', 'Tomato and garlic pasta']);
+
+  await user.selectOptions(screen.getByLabelText('Sort by'), 'Cheapest first');
+  expect(titles()).toEqual(['Tomato and garlic pasta', 'Chicken stir-fry with rice']);
+
+  await user.selectOptions(screen.getByLabelText('Sort by'), 'Most protein');
+  expect(titles()).toEqual(['Chicken stir-fry with rice', 'Tomato and garlic pasta']);
+});
