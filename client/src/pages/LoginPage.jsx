@@ -123,10 +123,6 @@ export default function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
             />
 
-            <button className="forgot-button" type="button">
-              Forgot password?
-            </button>
-
             {error && (
               <p className="form-message form-error" role="alert">
                 {error}
@@ -142,15 +138,6 @@ export default function LoginPage() {
               {buttonText}
             </button>
           </form>
-
-          <div className="or-row">
-            <span />or<span />
-          </div>
-
-          <button className="google-button" type="button">
-            <span className="google-g">G</span>
-            Continue with Google
-          </button>
         </div>
 
         <p className="footer-note">

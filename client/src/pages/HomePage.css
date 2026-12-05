@@ -23,10 +23,10 @@
   color: var(--muted);
 }
 
-/* Search form: text box, price box and button on one row, filters underneath */
+/* Search form: text box, price box, cook time box and button on one row, filters underneath */
 .search-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 11rem auto;
+  grid-template-columns: minmax(0, 1fr) 11rem 11rem auto;
   align-items: end;
   gap: 1rem;
   padding: 1.25rem;
@@ -47,6 +47,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+/* "Ingredients I have": a row of ingredient pills across the whole form,
+   without the box browsers draw around a group of checkboxes */
+.search-ingredients {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.search-ingredients legend {
+  margin: 0 0 0.5rem 0.25rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 /* The filter tick boxes, styled as pills */

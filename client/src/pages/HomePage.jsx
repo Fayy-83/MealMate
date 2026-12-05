@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import RecipeCard from '../components/RecipeCard.jsx';
 import './HomePage.css';
 
@@ -20,9 +21,13 @@ function recipesAddress(filters) {
 
 // The home page: a search bar with filters, and the recipes that match
 export default function HomePage() {
+  // A search from the box in the header arrives in the page's address, e.g. /?search=pasta
+  const [searchParams] = useSearchParams();
+  const headerSearch = searchParams.get('search') ?? '';
+
   // What's typed or ticked in the search form
   const [filters, setFilters] = useState({
-    search: '',
+    search: headerSearch,
     maxPrice: '',
     maxCookTime: '',
     highProtein: false,
@@ -31,10 +36,24 @@ export default function HomePage() {
   });
 
   // The address the recipes were last fetched from. Changing it fetches again.
-  const [address, setAddress] = useState('/api/recipes');
+  const [address, setAddress] = useState(() => recipesAddress(filters));
 
   const [recipes, setRecipes] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading', 'ready' or 'error'
+
+  // If someone searches from the header while already on this page, the address
+  // changes but the page stays open, so put the new search in and fetch again.
+  const [lastHeaderSearch, setLastHeaderSearch] = useState(headerSearch);
+  if (headerSearch !== lastHeaderSearch) {
+    setLastHeaderSearch(headerSearch);
+    const newFilters = { ...filters, search: headerSearch };
+    setFilters(newFilters);
+    const newAddress = recipesAddress(newFilters);
+    if (newAddress !== address) {
+      setStatus('loading');
+      setAddress(newAddress);
+    }
+  }
 
   // Fetch the recipes when the page opens, and again after each new search
   useEffect(() => {
