@@ -94,6 +94,18 @@
   accent-color: var(--pink);
 }
 
+/* In narrower windows, give the search box its own row,
+   with the price, cook time and Search button underneath */
+@media (max-width: 62rem) {
+  .search-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .search-field-text {
+    grid-column: 1 / -1;
+  }
+}
+
 /* On phones, stack everything in one column, with the button last */
 @media (max-width: 40rem) {
   .search-form {
