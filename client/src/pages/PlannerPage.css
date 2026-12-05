@@ -1,0 +1,232 @@
+/* The weekly meal planner: the week's totals, a card for each day, then the
+   shopping list. Every class here starts with planner, so none of it changes other pages. */
+
+.planner-intro {
+  padding: 2rem 0 1.25rem;
+}
+
+.planner-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.planner-subtitle {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.planner-status {
+  margin: 1rem 0;
+  color: var(--muted);
+}
+
+.planner-error {
+  margin: 0.75rem 0 0;
+  color: var(--error);
+}
+
+/* The week's totals, as large pills */
+.planner-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.planner-summary li {
+  padding: 0.65rem 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--peach);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.planner-summary li:first-child {
+  color: #ffffff;
+  background: var(--gradient);
+  border-color: transparent;
+}
+
+/* A card for each day, as many to a row as fit */
+.planner-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.planner-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.planner-day-heading h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+/* The day's cost, calories and protein */
+.planner-day-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planner-day-totals li {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--peach);
+  border-radius: 999px;
+}
+
+.planner-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.planner-meals {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planner-meal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.planner-meal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.planner-meal-text a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.planner-meal-text a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.planner-meal-details {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The × that takes a meal off the day */
+.planner-remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.planner-remove:hover {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+/* "Add a meal…" menu and the Add button, at the bottom of each day */
+.planner-add {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.planner-add select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--peach);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.planner-add-button {
+  padding: 0.5rem 1.1rem;
+}
+
+.planner-add-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* The week's shopping list */
+.planner-shopping {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.planner-shopping h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.planner-shopping ul {
+  columns: 2 16rem;
+  column-gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planner-shopping li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed var(--line);
+  break-inside: avoid;
+}
+
+.planner-amount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
