@@ -7,6 +7,7 @@
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text,
+  bio text, -- a line about the person, shown on their profile page
   created_at timestamptz not null default now()
 );
 

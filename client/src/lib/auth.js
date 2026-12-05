@@ -76,3 +76,14 @@ export async function signOut() {
     return { error: GENERAL_ERROR };
   }
 }
+
+// The signed-in person's token, which the site sends to our server so it knows
+// who is creating a recipe. Gives back null if nobody is signed in.
+export async function getAccessToken() {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}

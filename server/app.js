@@ -3,6 +3,7 @@ import { getSupabase } from './supabase.js';
 import { formatRecipe } from './lib/formatRecipe.js';
 import { filterRecipes, readFilters } from './lib/filterRecipes.js';
 import { validateRecipe } from './lib/validateRecipe.js';
+import { signedInUserId } from './lib/signedInUserId.js';
 
 const app = express();
 app.use(express.json());
@@ -10,7 +11,7 @@ app.use(express.json());
 // The columns to fetch for a recipe, including its ingredients and their
 // price and nutrition, so formatRecipe can work out the price and macros
 const RECIPE_FIELDS = `
-  id, title, description, instructions, servings, cook_time_minutes, image_url,
+  id, title, description, instructions, servings, cook_time_minutes, image_url, author_id,
   recipe_ingredients (
     quantity_g,
     ingredient:ingredients ( id, name, price_per_100g, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g )
@@ -79,7 +80,13 @@ app.post('/api/recipes', async (req, res) => {
 
   const supabase = getSupabase();
 
-  // 2. Save the recipe itself
+  // 2. If someone is signed in, the site sends their sign-in token, so the recipe
+  //    can be linked to them and shown on their profile
+  const authorId = await signedInUserId(req.get('authorization'), (token) =>
+    supabase.auth.getUser(token)
+  );
+
+  // 3. Save the recipe itself
   const { data: saved, error } = await supabase
     .from('recipes')
     .insert({
@@ -89,6 +96,7 @@ app.post('/api/recipes', async (req, res) => {
       servings: Number(recipe.servings),
       cook_time_minutes: recipe.cook_time_minutes ? Number(recipe.cook_time_minutes) : null,
       image_url: recipe.image_url ? String(recipe.image_url).trim() : null,
+      author_id: authorId,
     })
     .select('id')
     .single();
@@ -97,7 +105,7 @@ app.post('/api/recipes', async (req, res) => {
     return res.status(500).json({ error: error.message });
   }
 
-  // 3. Save its ingredients, linked to the new recipe
+  // 4. Save its ingredients, linked to the new recipe
   const rows = recipe.ingredients.map((item) => ({
     recipe_id: saved.id,
     ingredient_id: Number(item.ingredient_id),

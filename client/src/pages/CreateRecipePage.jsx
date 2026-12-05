@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './CreateRecipePage.css';
+import { getAccessToken } from '../lib/auth.js';
 
 // The create-recipe page. The creator fills in the recipe here, and the
 // server works out its price and macros.
@@ -78,9 +79,14 @@ export default function CreateRecipePage() {
     let res;
     let data;
     try {
+      // If someone is signed in, send their sign-in token so the recipe is linked to them
+      const headers = { 'Content-Type': 'application/json' };
+      const token = await getAccessToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+
       res = await fetch('/api/recipes', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(recipe),
       });
       data = await res.json();

@@ -15,6 +15,7 @@ Yuting, Ella, Anjitha, Conor, Darragh, Ryan and Faye
 - Add your own recipe by picking ingredients and amounts
 - Make a shopping list from the meals you pick, with the same ingredients added together and an estimated total cost
 - Create an account, sign in, and save recipes to come back to on your Saved page
+- See your profile: your name and bio, how many recipes you've added and saved, and the recipes you've added
 
 ## Built with
 
