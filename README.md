@@ -12,7 +12,7 @@ Yuting, Ella, Anjitha, Conor, Darragh, Ryan and Faye
 - Filter by max price per serving, max cook time, high protein (30 g or more), low calorie (500 kcal or less), or recipes that use every ingredient you pick
 - See each recipe's estimated price and its calories, protein, carbs and fat per serving, worked out from its ingredients
 - Open a recipe to see its ingredients, method and nutrition
-- Add your own recipe by picking ingredients and amounts
+- Add your own recipe by picking ingredients and amounts, and edit or delete the recipes you've added
 - Make a shopping list from the meals you pick, with the same ingredients added together and an estimated total cost
 - Plan your meals for the week, with each day's cost, calories and protein, the week's total, and a shopping list for the week
 - Create an account, sign in, and save recipes to come back to on your Saved page

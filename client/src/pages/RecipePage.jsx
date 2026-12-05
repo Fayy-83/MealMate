@@ -5,6 +5,8 @@ import SaveButton from '../components/SaveButton.jsx';
 import { ClockIcon, ServesIcon } from '../components/Icons.jsx';
 import './RecipePage.css';
 import { scaleAmount, scaleTotal, MIN_SERVINGS, MAX_SERVINGS } from '../lib/scaleServings.js';
+import RecipeOwnerActions from '../components/RecipeOwnerActions.jsx';
+import { useUser } from '../lib/useUser.js';
 
 // One recipe's page, e.g. /recipes/1, following the team's recipe page wireframe:
 // photo at the top, then the name, time, cost, description, ingredients and method,
@@ -12,6 +14,7 @@ import { scaleAmount, scaleTotal, MIN_SERVINGS, MAX_SERVINGS } from '../lib/scal
 export default function RecipePage() {
   const { id } = useParams(); // the number at the end of the address
 
+  const user = useUser();
   const [recipe, setRecipe] = useState(null);
   const [status, setStatus] = useState('loading'); // 'loading', 'ready', 'not-found' or 'error'
   // How many servings to show the ingredients and cost for. Starts at the recipe's own number.
@@ -103,6 +106,10 @@ export default function RecipePage() {
         {recipe.description && <p className="recipe-description">{recipe.description}</p>}
 
         <SaveButton recipeId={recipe.id} />
+        {/* Only the person who added the recipe can edit or delete it */}
+        {user && recipe.author_id && user.id === recipe.author_id && (
+          <RecipeOwnerActions recipeId={recipe.id} />
+        )}
       </header>
 
       <div className="recipe-layout">

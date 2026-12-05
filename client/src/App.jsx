@@ -8,6 +8,7 @@ import ShoppingListPage from './pages/ShoppingListPage.jsx';
 import SavedPage from './pages/SavedPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import PlannerPage from './pages/PlannerPage.jsx';
+import EditRecipePage from './pages/EditRecipePage.jsx';
 
 // The header shows on every page. Underneath it, React shows whichever
 // page matches the address: / is the home page and /login is sign in.
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/recipes/new" element={<CreateRecipePage />} />
           <Route path="/recipes/:id" element={<RecipePage />} />
+          <Route path="/recipes/:id/edit" element={<EditRecipePage />} />
           <Route path="/shopping-list" element={<ShoppingListPage />} />
           <Route path="/saved" element={<SavedPage />} />
           <Route path="/profile" element={<ProfilePage />} />
