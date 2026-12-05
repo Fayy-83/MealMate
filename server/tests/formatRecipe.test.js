@@ -93,4 +93,9 @@ describe('formatRecipe', () => {
     expect(withPhoto.image_url).toBe('https://images.example.com/rice.jpg');
     expect(formatRecipe(row).image_url).toBeNull();
   });
+
+  it('includes who added the recipe, or null when nobody is linked to it', () => {
+    expect(formatRecipe({ ...row, author_id: 'user-1' }).author_id).toBe('user-1');
+    expect(formatRecipe(row).author_id).toBeNull();
+  });
 });
