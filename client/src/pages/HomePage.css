@@ -118,10 +118,40 @@
 }
 
 /* Results */
-.home-count {
+/* "6 recipes" on the left, the Sort by menu on the right */
+.home-results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
   margin: 2rem 0 1rem;
+}
+
+.home-count {
+  margin: 0;
   font-weight: 600;
   color: var(--muted);
+}
+
+.home-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.home-sort select {
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
 }
 
 .home-status {

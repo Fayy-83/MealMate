@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import RecipeCard from '../components/RecipeCard.jsx';
 import './HomePage.css';
+import { sortRecipes, SORT_OPTIONS } from '../lib/sortRecipes.js';
 
 // Builds the address to ask the server for, e.g.
 // /api/recipes?search=chicken&maxPrice=3&highProtein=true
@@ -40,6 +41,7 @@ export default function HomePage() {
 
   const [recipes, setRecipes] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading', 'ready' or 'error'
+  const [sortBy, setSortBy] = useState('match'); // how the results are sorted (see sortRecipes.js)
 
   // If someone searches from the header while already on this page, the address
   // changes but the page stays open, so put the new search in and fetch again.
@@ -226,11 +228,23 @@ export default function HomePage() {
 
       {status === 'ready' && recipes.length > 0 && (
         <>
-          <p className="home-count">
-            {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
-          </p>
+          <div className="home-results-bar">
+            <p className="home-count">
+              {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
+            </p>
+            <label className="home-sort">
+              Sort by
+              <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <ul className="recipe-list">
-            {recipes.map((recipe) => (
+            {sortRecipes(recipes, sortBy).map((recipe) => (
               <li key={recipe.id}>
                 <RecipeCard recipe={recipe} />
               </li>
