@@ -1,11 +1,9 @@
+
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useUser } from '../lib/useUser.js';
 import { signOut } from '../lib/auth.js';
 
 // The header at the top of every page.
-// - Links to our own pages use <Link to="..."> instead of <a href="...">
-// - NavLink is a Link that also marks the page you're on, so it can be underlined
-// - It shows Sign in or Sign out, depending on whether someone is signed in
 export default function Header() {
   const user = useUser();
   const navigate = useNavigate();
@@ -25,7 +23,11 @@ export default function Header() {
         <NavLink to="/" end>
           Home
         </NavLink>
+
         <NavLink to="/recipes/new">Create recipe</NavLink>
+
+        <NavLink to="/profile">Profile</NavLink>
+
         {user ? (
           <button type="button" className="nav-button" onClick={handleSignOut}>
             Sign out
